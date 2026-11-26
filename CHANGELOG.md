@@ -5,6 +5,14 @@ All notable changes to FileFlux will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- **Breaking (by observation): consecutive `.docx` paragraphs in a code style are read as one fenced code block.** Paragraphs styled `Source Code`, `HTML Preformatted` or `Code` (or based on one of them) come out between code fences with their line breaks and leading spaces kept (in a table cell, as code spans); `HTML Preformatted` and `Code` need a monospaced face, and a paragraph with any text in a proportional face stays prose. They used to come out as separate prose paragraphs without their indentation. Paragraphs that only set a monospace font on the text, with no code style, are unchanged. Re-index `.docx` files that use these styles if stored chunks should follow.
+
+### Dependencies
+- `Undoc` 0.28.0 -> 0.29.0.
+
 ## [0.71.0] - 2026-11-23
 
 ### Fixed
