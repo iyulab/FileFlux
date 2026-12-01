@@ -32,19 +32,19 @@ public class EvaluateCommand : Command
 
         var faithfulnessOpt = new Option<bool>("--faithfulness")
         {
-            Description = "Evaluate faithfulness (default: true)",
+            Description = "Evaluate faithfulness",
             DefaultValueFactory = _ => true
         };
 
         var relevancyOpt = new Option<bool>("--relevancy")
         {
-            Description = "Evaluate relevancy (default: true)",
+            Description = "Evaluate relevancy",
             DefaultValueFactory = _ => true
         };
 
         var answerabilityOpt = new Option<bool>("--answerability")
         {
-            Description = "Evaluate answerability (default: true)",
+            Description = "Evaluate answerability",
             DefaultValueFactory = _ => true
         };
 

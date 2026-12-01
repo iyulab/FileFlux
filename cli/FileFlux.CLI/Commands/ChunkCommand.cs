@@ -32,19 +32,19 @@ public class ChunkCommand : Command
 
         var strategyOpt = new Option<string>("--strategy", "-s")
         {
-            Description = "Chunking strategy: Auto, Sentence, Paragraph, Token, Semantic, Hierarchical (default: Auto)",
+            Description = "Chunking strategy: Auto, Sentence, Paragraph, Token, Semantic, Hierarchical",
             DefaultValueFactory = _ => "Auto"
         };
 
         var maxSizeOpt = new Option<int>("--max-size", "-m")
         {
-            Description = "Maximum chunk size in tokens (default: 512)",
+            Description = "Maximum chunk size in tokens",
             DefaultValueFactory = _ => 512
         };
 
         var overlapOpt = new Option<int>("--overlap", "-l")
         {
-            Description = "Overlap size between chunks in tokens (default: 64)",
+            Description = "Overlap size between chunks in tokens",
             DefaultValueFactory = _ => 64
         };
 
@@ -76,13 +76,13 @@ public class ChunkCommand : Command
 
         var minImageSizeOpt = new Option<int>("--min-image-size")
         {
-            Description = "Minimum image file size in bytes (default: 5000)",
+            Description = "Minimum image file size in bytes",
             DefaultValueFactory = _ => 5000
         };
 
         var minImageDimensionOpt = new Option<int>("--min-image-dimension")
         {
-            Description = "Minimum image dimension in pixels (default: 100)",
+            Description = "Minimum image dimension in pixels",
             DefaultValueFactory = _ => 100
         };
 

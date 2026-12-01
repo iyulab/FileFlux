@@ -33,7 +33,7 @@ public class QACommand : Command
 
         var pairsOpt = new Option<int>("--pairs-per-chunk")
         {
-            Description = "Number of QA pairs to generate per chunk (default: 3)",
+            Description = "Number of QA pairs to generate per chunk",
             DefaultValueFactory = _ => 3
         };
 

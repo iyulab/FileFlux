@@ -32,19 +32,19 @@ public class EnrichCommand : Command
 
         var summaryOpt = new Option<bool>("--summary")
         {
-            Description = "Generate summaries for each chunk (default: true)",
+            Description = "Generate summaries for each chunk",
             DefaultValueFactory = _ => true
         };
 
         var keywordsOpt = new Option<bool>("--keywords")
         {
-            Description = "Extract keywords for each chunk (default: true)",
+            Description = "Extract keywords for each chunk",
             DefaultValueFactory = _ => true
         };
 
         var maxKeywordsOpt = new Option<int>("--max-keywords")
         {
-            Description = "Maximum number of keywords to extract (default: 5)",
+            Description = "Maximum number of keywords to extract",
             DefaultValueFactory = _ => 5
         };
 

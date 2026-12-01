@@ -71,13 +71,13 @@ public class RefineCommand : Command
 
         var minImageSizeOpt = new Option<int>("--min-image-size")
         {
-            Description = "Minimum image file size in bytes (default: 5000)",
+            Description = "Minimum image file size in bytes",
             DefaultValueFactory = _ => 5000
         };
 
         var minImageDimensionOpt = new Option<int>("--min-image-dimension")
         {
-            Description = "Minimum image dimension in pixels (default: 100)",
+            Description = "Minimum image dimension in pixels",
             DefaultValueFactory = _ => 100
         };
 
