@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Dependencies
 - `Undoc` 0.28.0 -> 0.29.0.
+- Re-pinned third-party packages: `Unhwp` 0.24.0 -> 0.24.1, `Unpdf` 0.55.0 -> 0.55.1.
 
 ## [0.71.0] - 2026-11-23
 
