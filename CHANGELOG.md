@@ -5,7 +5,7 @@ All notable changes to FileFlux will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.72.0] - 2026-12-02
 
 ### Changed
 - **Breaking (by observation): consecutive `.docx` paragraphs in a code style are read as one fenced code block.** Paragraphs styled `Source Code`, `HTML Preformatted` or `Code` (or based on one of them) come out between code fences with their line breaks and leading spaces kept (in a table cell, as code spans); `HTML Preformatted` and `Code` need a monospaced face, and a paragraph with any text in a proportional face stays prose. They used to come out as separate prose paragraphs without their indentation. Paragraphs that only set a monospace font on the text, with no code style, are unchanged. Re-index `.docx` files that use these styles if stored chunks should follow.
@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Undoc` 0.28.0 -> 0.29.0.
 - Re-pinned third-party packages: `Unhwp` 0.24.0 -> 0.24.1, `Unpdf` 0.55.0 -> 0.55.1.
 - **Breaking: the `Microsoft.Extensions.*` 11 line.** Re-pinned `Microsoft.Extensions.AI.Abstractions` 10.11.0 -> 11.0.0, `Microsoft.Extensions.Caching.Memory` 10.0.14 -> 11.0.0, `Microsoft.Extensions.DependencyInjection.Abstractions` 10.0.14 -> 11.0.0, `Microsoft.Extensions.Logging.Abstractions` 10.0.14 -> 11.0.0, `Microsoft.Extensions.ObjectPool` 10.0.14 -> 11.0.0, `Microsoft.Extensions.Options.ConfigurationExtensions` 10.0.14 -> 11.0.0. The packages keep their `net10.0` target; on a .NET 10 runtime an app now loads the 11.0 builds of `System.Text.Json`, `System.Diagnostics.DiagnosticSource` and the other packages these depend on, app-local over the runtime's own. Migration: a consumer that pins any of these at 10.x directly gets NU1605 on restore - move those pins to 11.0.0 in the same change.
+- Re-pinned sibling package(s) `FluxCurator` 0.20.0 -> 0.21.0, `FluxImprover` 0.25.0 -> 0.26.0, `FluxImprover.LMSupply` 0.25.0 -> 0.26.0, `LMSupply.Captioner` 0.143.0 -> 0.144.0, `LMSupply.Core` 0.143.0 -> 0.144.0, `LMSupply.Embedder` 0.143.0 -> 0.144.0, `LMSupply.Generator` 0.143.0 -> 0.144.0, `LMSupply.Ocr` 0.143.0 -> 0.144.0, `LMSupply.Transcriber` 0.143.0 -> 0.144.0.
 
 ## [0.71.0] - 2026-11-23
 
