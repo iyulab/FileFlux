@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Dependencies
 - `Undoc` 0.28.0 -> 0.29.0.
 - Re-pinned third-party packages: `Unhwp` 0.24.0 -> 0.24.1, `Unpdf` 0.55.0 -> 0.55.1.
+- **The `Microsoft.Extensions.*` 11 line.** Re-pinned `Microsoft.Extensions.AI.Abstractions` 10.11.0 -> 11.0.0, `Microsoft.Extensions.Caching.Memory` 10.0.14 -> 11.0.0, `Microsoft.Extensions.DependencyInjection.Abstractions` 10.0.14 -> 11.0.0, `Microsoft.Extensions.Logging.Abstractions` 10.0.14 -> 11.0.0, `Microsoft.Extensions.ObjectPool` 10.0.14 -> 11.0.0, `Microsoft.Extensions.Options.ConfigurationExtensions` 10.0.14 -> 11.0.0. The packages keep their `net10.0` target; on a .NET 10 runtime an app now loads the 11.0 builds of `System.Text.Json`, `System.Diagnostics.DiagnosticSource` and the other packages these depend on, app-local over the runtime's own.
 
 ## [0.71.0] - 2026-11-23
 
