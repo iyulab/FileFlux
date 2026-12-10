@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Dependencies
 - Re-pinned third-party packages: `Unpdf` 0.55.1 -> 0.57.0, `Undoc` 0.29.0 -> 0.31.0, `Unhwp` 0.24.1 -> 0.25.0, `Microsoft.Extensions.AI.Abstractions` 11.0.0 -> 11.0.1.
+- Re-pinned third-party packages: `Microsoft.Extensions.AI.Abstractions` 11.0.1 -> 11.1.0, `Microsoft.Extensions.Caching.Memory` 11.0.0 -> 11.0.1, `Microsoft.Extensions.DependencyInjection.Abstractions` 11.0.0 -> 11.0.1, `Microsoft.Extensions.Logging.Abstractions` 11.0.0 -> 11.0.1, `Microsoft.Extensions.ObjectPool` 11.0.0 -> 11.0.1, `Microsoft.Extensions.Options.ConfigurationExtensions` 11.0.0 -> 11.0.1.
 
 ## [0.72.0] - 2026-12-02
 
