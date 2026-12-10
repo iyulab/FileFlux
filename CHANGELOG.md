@@ -5,7 +5,7 @@ All notable changes to FileFlux will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.72.1] - 2026-12-10
 
 ### Changed
 - **Section titles above PDF tables come out as headings, not as a split header row.** With `Unpdf` 0.57.0 a numbered title set on its own line above a table (for example `9) ...` or `4) ...` in a Korean guide) is read as a `##` heading followed by the table with its real header row. Before, the title was split across the table's first row. Re-extracted PDFs of that shape change text; other measured PDF, DOCX and HWPX samples are byte-identical.
