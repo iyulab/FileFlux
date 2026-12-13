@@ -64,6 +64,7 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: global.json
 
       # Pack every packable project in the solution, not just the two named after the repository.
       # Packing individual csproj files by name silently skips any packable project not on the list,

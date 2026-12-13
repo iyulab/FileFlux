@@ -422,7 +422,7 @@ public class ChunkCommand : Command
 
                             if (!string.IsNullOrEmpty(enriched.Summary))
                                 chunk.Props[ChunkPropsKeys.EnrichedSummary] = enriched.Summary;
-                            if (enriched.Keywords?.Any() == true)
+                            if (enriched.Keywords is { Count: > 0 })
                                 chunk.Props[ChunkPropsKeys.EnrichedKeywords] = enriched.Keywords;
                         }
                     }
