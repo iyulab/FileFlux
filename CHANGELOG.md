@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Dependencies
 - Re-pinned sibling package(s) `FluxCurator` 0.21.0 -> 0.22.0, `FluxImprover` 0.26.0 -> 0.26.1, `FluxImprover.LMSupply` 0.26.0 -> 0.26.1.
+- Re-pinned sibling package(s) `LMSupply.Captioner` 0.144.0 -> 0.145.0, `LMSupply.Core` 0.144.0 -> 0.145.0, `LMSupply.Embedder` 0.144.0 -> 0.145.0, `LMSupply.Generator` 0.144.0 -> 0.145.0, `LMSupply.Ocr` 0.144.0 -> 0.145.0, `LMSupply.Transcriber` 0.144.0 -> 0.145.0.
 
 ## [0.72.1] - 2026-12-10
 
