@@ -291,7 +291,7 @@ public class ExcelDocumentReader : IDocumentReader
         structuralHints["has_tables"] = workbook.Tables.Count > 0;
         var images = ExtractImages(doc, structuralHints);
 
-        return new RawContent
+        var raw = new RawContent
         {
             Text = markdown,
             Tables = workbook.Tables,
@@ -311,6 +311,8 @@ public class ExcelDocumentReader : IDocumentReader
             Images = images,
             ReaderType = "ExcelReader"
         };
+        EmptyExtraction.NoteImageOnly(raw);
+        return raw;
     }
 
     private static RawContent ExtractExcelContentFromBytes(byte[] bytes, string fileName, CancellationToken cancellationToken)
@@ -346,7 +348,7 @@ public class ExcelDocumentReader : IDocumentReader
         structuralHints["has_tables"] = workbook.Tables.Count > 0;
         var images = ExtractImages(doc, structuralHints);
 
-        return new RawContent
+        var raw = new RawContent
         {
             Text = markdown,
             Tables = workbook.Tables,
@@ -364,6 +366,8 @@ public class ExcelDocumentReader : IDocumentReader
             Images = images,
             ReaderType = "ExcelReader"
         };
+        EmptyExtraction.NoteImageOnly(raw);
+        return raw;
     }
 
     /// <summary>

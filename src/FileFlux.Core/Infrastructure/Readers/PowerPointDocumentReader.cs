@@ -299,7 +299,7 @@ public class PowerPointDocumentReader : IDocumentReader
         // PowerPoint often has headers/sections
         structuralHints["has_headers"] = true;
 
-        return new RawContent
+        var raw = new RawContent
         {
             Tables = ParserTableJson.TryReadTables(() => doc.ToJson(compact: true), layoutInferred: false, warnings),
             Text = markdown.Trim(),
@@ -316,6 +316,8 @@ public class PowerPointDocumentReader : IDocumentReader
             Images = extractedImages,
             ReaderType = "PowerPointReader"
         };
+        EmptyExtraction.NoteImageOnly(raw);
+        return raw;
     }
 
     private static RawContent ExtractPowerPointContentFromBytes(byte[] bytes, string fileName, ExtractOptions? options, CancellationToken cancellationToken)
@@ -383,7 +385,7 @@ public class PowerPointDocumentReader : IDocumentReader
 
         structuralHints["has_headers"] = true;
 
-        return new RawContent
+        var raw = new RawContent
         {
             Tables = ParserTableJson.TryReadTables(() => doc.ToJson(compact: true), layoutInferred: false, warnings),
             Text = markdown.Trim(),
@@ -400,6 +402,8 @@ public class PowerPointDocumentReader : IDocumentReader
             Images = extractedImages,
             ReaderType = "PowerPointReader"
         };
+        EmptyExtraction.NoteImageOnly(raw);
+        return raw;
     }
 
 }

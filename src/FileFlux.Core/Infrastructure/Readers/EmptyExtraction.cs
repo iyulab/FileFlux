@@ -21,6 +21,29 @@ public static class EmptyExtraction
     /// </summary>
     public const string Reason = "empty_extraction";
 
+    /// <summary>The <see cref="HintKey"/> value for a document that holds images and no text.</summary>
+    public const string NoTextLayer = "no_text_layer";
+
+    /// <summary>
+    /// Adds <see cref="NoTextLayer"/> and a warning when <paramref name="raw"/> holds images and its text is nothing but
+    /// references to them. A reader calls it before <see cref="ImageExtractionPolicy"/> takes images out.
+    /// </summary>
+    internal static void NoteImageOnly(RawContent raw)
+    {
+        if (raw.Images.Count == 0
+            || raw.Tables.Count > 0
+            || raw.Hints.ContainsKey(HintKey)
+            || PdfDocumentReader.HasTextBeyondImageReferences(raw.Text))
+        {
+            return;
+        }
+
+        raw.Hints[HintKey] = NoTextLayer;
+        raw.Warnings.Add(
+            $"The document holds {raw.Images.Count} image(s) and no text (image-only/scanned document). " +
+            "Reading it requires OCR, which is outside the text extractor's scope. [" + NoTextLayer + "]");
+    }
+
     /// <summary>
     /// Adds <see cref="Reason"/> to <see cref="RawContent.Hints"/> and a note to <see cref="RawContent.Warnings"/> when
     /// <paramref name="raw"/> holds no text, no image and no table although the source had content.

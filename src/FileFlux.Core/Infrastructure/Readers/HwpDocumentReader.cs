@@ -10,6 +10,17 @@ namespace FileFlux.Core.Infrastructure.Readers;
 /// </summary>
 public sealed partial class HwpDocumentReader : IDocumentReader
 {
+    /// <summary>
+    /// <see cref="EmptyExtraction.HintKey"/> value: an HWP 5.0 distribution document (배포용 문서). Its body is encrypted and
+    /// was not read, so <see cref="RawContent.Text"/> is empty.
+    /// </summary>
+    public const string DistributionDocument = "distribution_document";
+
+    /// <summary>
+    /// The <see cref="RawContent.Hints"/> key that holds the notice a distribution document carries in place of its body.
+    /// </summary>
+    public const string DistributionNoticeKey = "distribution_notice";
+
     public string ReaderType => "HwpReader";
 
     public IEnumerable<string> SupportedExtensions => [".hwp", ".hwpx"];
@@ -207,95 +218,55 @@ public sealed partial class HwpDocumentReader : IDocumentReader
     private static RawContent ExtractHwpContent(string filePath, CancellationToken cancellationToken)
     {
         var fileInfo = new FileInfo(filePath);
-        var extension = HwpExtension(FormatSignature.DetectFile(filePath), filePath);
-        var warnings = new List<string>();
-        var structuralHints = new Dictionary<string, object>();
-        var extractedImages = new List<ImageInfo>();
-
-        // Parse and convert to Markdown using Unhwp native library
         using var doc = UnhwpDocument.ParseFile(filePath);
-        var markdown = doc.ToMarkdown(ParserMarkdownOptions.Hwp());
 
-        // Remove null bytes
-        markdown = ImageAltText.CleanMarkdown(TextSanitizer.RemoveNullBytes(markdown));
-
-        structuralHints["hwp_format"] = extension == ".hwpx" ? "HWPX" : "HWP5";
-        structuralHints["section_count"] = doc.SectionCount;
-
-        // Extract embedded resources (images)
-        var resourceIds = doc.GetResourceIds();
-        foreach (var id in resourceIds)
+        return BuildContent(doc, new SourceFileInfo
         {
-            var data = doc.GetResourceData(id);
-            if (data != null)
-            {
-                var imageInfo = new ImageInfo
-                {
-                    Id = id,
-                    MimeType = ImageMimeTypeDetector.Detect(data, id),
-                    Data = data,
-                    OriginalSize = data.Length,
-                    SourceUrl = $"embedded:{id}"
-                };
-                extractedImages.Add(imageInfo);
-            }
-        }
-
-        structuralHints["file_type"] = "hwp_document";
-        structuralHints["character_count"] = markdown.Length;
-        structuralHints["word_count"] = CountWords(markdown);
-        structuralHints["conversion_method"] = "unhwp_native";
-
-        if (extractedImages.Count > 0)
-        {
-            structuralHints["image_count"] = extractedImages.Count;
-            structuralHints["has_images"] = true;
-        }
-
-        // Detect structural elements
-        var hasHeaders = HeaderRegex().IsMatch(markdown);
-        var hasTables = MarkdownTables.Contains(markdown);
-        var hasLists = ListRegex().IsMatch(markdown);
-
-        if (hasHeaders) structuralHints["has_headers"] = true;
-        if (hasTables) structuralHints["has_tables"] = true;
-        if (hasLists) structuralHints["has_lists"] = true;
-
-        return new RawContent
-        {
-            Tables = ParserTableJson.TryReadTables(() => doc.ToJson(compact: true), layoutInferred: false, warnings),
-            Text = markdown.Trim(),
-            File = new SourceFileInfo
-            {
-                Name = FileNameHelper.ExtractSafeFileName(fileInfo),
-                Extension = extension,
-                Size = fileInfo.Length,
-                CreatedAt = fileInfo.CreationTimeUtc,
-                ModifiedAt = fileInfo.LastWriteTimeUtc
-            },
-            Hints = structuralHints,
-            Warnings = warnings,
-            Images = extractedImages,
-            ReaderType = "HwpReader"
-        };
+            Name = FileNameHelper.ExtractSafeFileName(fileInfo),
+            Extension = HwpExtension(FormatSignature.DetectFile(filePath), filePath),
+            Size = fileInfo.Length,
+            CreatedAt = fileInfo.CreationTimeUtc,
+            ModifiedAt = fileInfo.LastWriteTimeUtc
+        });
     }
 
     private static RawContent ExtractHwpContentFromBytes(byte[] bytes, string fileName, CancellationToken cancellationToken)
     {
-        var extension = HwpExtension(FormatSignature.DetectBytes(bytes), fileName);
+        using var doc = UnhwpDocument.ParseBytes(bytes);
+
+        return BuildContent(doc, new SourceFileInfo
+        {
+            Name = fileName,
+            Extension = HwpExtension(FormatSignature.DetectBytes(bytes), fileName),
+            Size = bytes.Length,
+            CreatedAt = DateTime.UtcNow,
+            ModifiedAt = DateTime.UtcNow
+        });
+    }
+
+    private static RawContent BuildContent(UnhwpDocument doc, SourceFileInfo file)
+    {
         var warnings = new List<string>();
         var structuralHints = new Dictionary<string, object>();
         var extractedImages = new List<ImageInfo>();
 
-        // Parse and convert to Markdown using Unhwp native library
-        using var doc = UnhwpDocument.ParseBytes(bytes);
-        var markdown = doc.ToMarkdown(ParserMarkdownOptions.Hwp());
+        var markdown = ImageAltText.CleanMarkdown(TextSanitizer.RemoveNullBytes(doc.ToMarkdown(ParserMarkdownOptions.Hwp()))).Trim();
 
-        // Remove null bytes
-        markdown = ImageAltText.CleanMarkdown(TextSanitizer.RemoveNullBytes(markdown));
-
-        structuralHints["hwp_format"] = extension == ".hwpx" ? "HWPX" : "HWP5";
+        structuralHints["hwp_format"] = file.Extension == ".hwpx" ? "HWPX" : "HWP5";
         structuralHints["section_count"] = doc.SectionCount;
+
+        if (doc.IsDistribution)
+        {
+            // The body is encrypted; what the parser returns is the file's notice that it needs a newer viewer. That is not
+            // the document's text, so it does not leave as text.
+            structuralHints[EmptyExtraction.HintKey] = DistributionDocument;
+            if (markdown.Length > 0)
+                structuralHints[DistributionNoticeKey] = markdown;
+            warnings.Add(
+                "This is an HWP distribution document: its body is encrypted and was not read. The notice the file carries " +
+                $"in place of its body is in Hints[\"{DistributionNoticeKey}\"]. [{DistributionDocument}]");
+            markdown = string.Empty;
+        }
 
         // Extract embedded resources (images)
         var resourceIds = doc.GetResourceIds();
@@ -328,31 +299,22 @@ public sealed partial class HwpDocumentReader : IDocumentReader
         }
 
         // Detect structural elements
-        var hasHeaders = HeaderRegex().IsMatch(markdown);
-        var hasTables = MarkdownTables.Contains(markdown);
-        var hasLists = ListRegex().IsMatch(markdown);
+        if (HeaderRegex().IsMatch(markdown)) structuralHints["has_headers"] = true;
+        if (MarkdownTables.Contains(markdown)) structuralHints["has_tables"] = true;
+        if (ListRegex().IsMatch(markdown)) structuralHints["has_lists"] = true;
 
-        if (hasHeaders) structuralHints["has_headers"] = true;
-        if (hasTables) structuralHints["has_tables"] = true;
-        if (hasLists) structuralHints["has_lists"] = true;
-
-        return new RawContent
+        var raw = new RawContent
         {
             Tables = ParserTableJson.TryReadTables(() => doc.ToJson(compact: true), layoutInferred: false, warnings),
-            Text = markdown.Trim(),
-            File = new SourceFileInfo
-            {
-                Name = fileName,
-                Extension = extension,
-                Size = bytes.Length,
-                CreatedAt = DateTime.UtcNow,
-                ModifiedAt = DateTime.UtcNow
-            },
+            Text = markdown,
+            File = file,
             Hints = structuralHints,
             Warnings = warnings,
             Images = extractedImages,
             ReaderType = "HwpReader"
         };
+        EmptyExtraction.NoteImageOnly(raw);
+        return raw;
     }
 
     private static int CountWords(string text)

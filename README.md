@@ -294,7 +294,7 @@ AI backend.
 | Word | .docx, .doc | Undoc (Rust FFI) | Style and structure preservation; Word 97-2003 `.doc` since 0.50.0 and Word 6.0/95 `.doc` (text and structure; its notes, headers and pictures are not read) |
 | Excel | .xlsx, .xls | Undoc (Rust FFI) | Multi-sheet and table structure (text + `RawContent.Tables`); the pictures a workbook shows in `RawContent.Images`, each with its sheet (`PageNumber`); binary `.xls` of Excel 2.x-2003 in the same layout as `.xlsx` (an Excel 5.0/95 file without a codepage is decoded from its fonts' charset, else Windows-1252) |
 | PowerPoint | .pptx, .ppt | Undoc (Rust FFI) | Slide and notes extraction; PowerPoint 97-2003 `.ppt` since 0.50.0; each image with the slide that shows it (`PageNumber`, since 0.50.1; every slide for a reused picture in `PageNumbers`) |
-| HWP | .hwp, .hwpx | Unhwp (Rust FFI) | Native Korean document support |
+| HWP | .hwp, .hwpx | Unhwp (Rust FFI) | Native Korean document support. The body of a distribution document (배포용 문서) is encrypted and not read: `Text` is empty, `Hints["extraction_failure_reason"] = "distribution_document"`, and the notice the file carries instead is in `Hints["distribution_notice"]` |
 | Markdown | .md | Built-in | Structure preservation |
 | HTML | .html, .htm | Built-in | Web content extraction |
 | CSV/TSV | .csv, .tsv | Built-in (CsvHelper) | Header-aware markdown table serialization; UTF-8/BOM + CP949 (EUC-KR) fallback decoding |
@@ -343,6 +343,9 @@ AI backend.
 > **A non-empty file that read as empty (since the next release)** — when any reader returns no text, no image and no table for a source that has bytes, and has not said why itself, the extraction carries `Hints["extraction_failure_reason"] = "empty_extraction"` and a warning ending in `[empty_extraction]`, so "read but found nothing" is not mistaken for a short document. A reader's own reason (the PDF reasons below) is never overwritten. `EmptyExtraction.Note(rawContent, sourceLength)` applies the same mark for a caller that runs a reader directly.
 
 ## Known Limitations
+
+### Documents Without Text
+- A Word, PowerPoint, Excel or HWP document that holds images and nothing else (scanned pages pasted into it) reports `Hints["extraction_failure_reason"] = "no_text_layer"` with a warning, like a scanned PDF. The hint describes the document: it stays when an image service adds descriptions of the images to `Text`.
 
 ### PDF Processing
 - **Tables**: a PDF has no table structure, so tables are inferred from the page — from drawn rules (a grid, a table open on its sides, a table ruled only above, under its header and below) or from text alignment. They reach the text as Markdown tables and `RawContent.Tables` as `TableData` with `DetectionMethod = TableDetectionMethod.Heuristic`. A merged cell (a header over two columns, a row label over several rows) is one entry in `TableData.MergedCells`; in the Markdown its text sits in the first position it covers and the other positions are empty, so every row is as wide as the table. A table that exists only as a picture is an image, not a table.

@@ -292,7 +292,7 @@ public partial class WordDocumentReader : IDocumentReader
         if (hasLists) structuralHints["has_lists"] = true;
         if (hasLinks) structuralHints["has_links"] = true;
 
-        return new RawContent
+        var raw = new RawContent
         {
             Tables = ParserTableJson.TryReadTables(() => doc.ToJson(compact: true), layoutInferred: false, warnings),
             Text = markdown.Trim(),
@@ -309,6 +309,8 @@ public partial class WordDocumentReader : IDocumentReader
             Images = extractedImages,
             ReaderType = "WordReader"
         };
+        EmptyExtraction.NoteImageOnly(raw);
+        return raw;
     }
 
     private static RawContent ExtractWordContentFromBytes(byte[] bytes, string fileName, CancellationToken cancellationToken)
@@ -382,7 +384,7 @@ public partial class WordDocumentReader : IDocumentReader
         if (hasLists) structuralHints["has_lists"] = true;
         if (hasLinks) structuralHints["has_links"] = true;
 
-        return new RawContent
+        var raw = new RawContent
         {
             Tables = ParserTableJson.TryReadTables(() => doc.ToJson(compact: true), layoutInferred: false, warnings),
             Text = markdown.Trim(),
@@ -399,6 +401,8 @@ public partial class WordDocumentReader : IDocumentReader
             Images = extractedImages,
             ReaderType = "WordReader"
         };
+        EmptyExtraction.NoteImageOnly(raw);
+        return raw;
     }
 
     private static int CountWords(string text)

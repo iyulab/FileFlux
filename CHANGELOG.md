@@ -7,10 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **A Word, PowerPoint, Excel or HWP document that holds only images reports `extraction_failure_reason = no_text_layer`**, with a warning, as a scanned PDF does. Its text was image references alone and nothing said so.
+
 ### Changed
+- **Breaking: the notice inside an HWP distribution document (배포용 문서) is no longer returned as the document's text.** The body of such a file is encrypted and is not read; `Text` held the sentence that asks for a newer viewer, with no warning, and it was indexed as content. `Text` is now empty, `Hints["extraction_failure_reason"]` is `distribution_document`, a warning says so, and the notice is in `Hints["distribution_notice"]`. **Migration**: branch on the hint instead of matching the sentence.
 - **Built with the .NET 11 SDK; the packages and the `fileflux` tool (`FileFlux.CLI`) still target `net10.0`.** The rewrites its analyzers asked for change no behaviour: a count check instead of `Any()` in the `chunk` command.
 
 ### Dependencies
+- `Unhwp` 0.25.0 -> 0.26.0. HWPX text that was lost now comes out: footnotes and endnotes, text after a text box or a note in the same run, line breaks, and non-breaking and fixed-width spaces. A table whose caption holds a table is read whole.
 - Re-pinned sibling package(s) `FluxCurator` 0.21.0 -> 0.22.0, `FluxImprover` 0.26.0 -> 0.26.1, `FluxImprover.LMSupply` 0.26.0 -> 0.26.1.
 - Re-pinned sibling package(s) `LMSupply.Captioner` 0.144.0 -> 0.145.0, `LMSupply.Core` 0.144.0 -> 0.145.0, `LMSupply.Embedder` 0.144.0 -> 0.145.0, `LMSupply.Generator` 0.144.0 -> 0.145.0, `LMSupply.Ocr` 0.144.0 -> 0.145.0, `LMSupply.Transcriber` 0.144.0 -> 0.145.0.
 

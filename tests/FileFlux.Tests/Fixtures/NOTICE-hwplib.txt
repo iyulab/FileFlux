@@ -1,0 +1,6 @@
+The following fixtures are copied unmodified from the hwplib project's sample files
+(https://github.com/neolord0/hwplib, commit ), licensed under the Apache License,
+Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0):
+
+  distribution.hwp  <- sample_hwp/distribution.hwp
+  image-only.hwp    <- sample_hwp/basic/그림.hwp
