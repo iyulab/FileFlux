@@ -80,7 +80,8 @@ public class OutputOptions
     public int MinImageSize { get; set; } = 5000;
 
     /// <summary>
-    /// Minimum image dimension in pixels (default: 100)
+    /// Minimum image dimension in pixels (default: 100). Applies to images whose size can be read (PNG, JPEG, GIF, BMP,
+    /// WebP); an image in another format is kept, since its size is unknown rather than small.
     /// </summary>
     public int MinImageDimension { get; set; } = 100;
 

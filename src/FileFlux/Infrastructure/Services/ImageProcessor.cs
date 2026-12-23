@@ -80,7 +80,7 @@ public class ImageProcessor
             {
                 Trace.TraceInformation($"[Verbose] {imageInfo.Id}: mimeFormat={mimeFormat}, detectedFormat={detectedFormat ?? "unknown"}, size={imageInfo.Data.Length}bytes, dimensions={dimensions.Width}x{dimensions.Height}");
             }
-            if (dimensions.Width < _options.MinImageDimension || dimensions.Height < _options.MinImageDimension)
+            if (IsSmallerThanMinimum(dimensions))
             {
                 skippedCount++;
                 if (_verbose)
@@ -172,6 +172,13 @@ public class ImageProcessor
         };
     }
 
+    /// <summary>
+    /// A size that could not be read (0x0: a format whose header is not parsed here) is not a small size.
+    /// </summary>
+    private bool IsSmallerThanMinimum((int Width, int Height) dimensions) =>
+        dimensions is { Width: > 0, Height: > 0 } &&
+        (dimensions.Width < _options.MinImageDimension || dimensions.Height < _options.MinImageDimension);
+
     private static string GetFormatFromMimeType(string? mimeType)
     {
         return mimeType?.ToLowerInvariant() switch
@@ -182,7 +189,16 @@ public class ImageProcessor
             "image/gif" => "gif",
             "image/webp" => "webp",
             "image/bmp" => "bmp",
-            _ => "png"
+            "image/svg+xml" => "svg",
+            "image/tiff" => "tiff",
+            "image/emf" => "emf",
+            "image/wmf" => "wmf",
+            "image/vnd.ms-photo" => "wdp",
+            "image/jp2" => "jp2",
+            "image/j2c" => "j2c",
+            null or "" => "png",
+            // Named for what is known: an unidentified image written as .png opens as a damaged file.
+            _ => "bin"
         };
     }
 
@@ -234,7 +250,7 @@ public class ImageProcessor
 
             // Check dimensions
             var dimensions = GetImageDimensions(imageBytes, imageFormat);
-            if (dimensions.Width < _options.MinImageDimension || dimensions.Height < _options.MinImageDimension)
+            if (IsSmallerThanMinimum(dimensions))
             {
                 skippedCount++;
                 if (_verbose)
@@ -349,8 +365,9 @@ public class ImageProcessor
         else
         {
             // Fallback: provide basic image metadata as caption
+            var size = image.Width > 0 ? $"{image.Width}x{image.Height}px, " : string.Empty;
             sb.AppendLine();
-            sb.AppendLine(CultureInfo.InvariantCulture, $"> *Image {index}: {image.Width}x{image.Height}px, {FormatFileSize(image.FileSize)}*");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"> *Image {index}: {size}{FormatFileSize(image.FileSize)}*");
         }
 
         return sb.ToString();

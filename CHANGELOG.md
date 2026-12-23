@@ -5,6 +5,13 @@ All notable changes to FileFlux will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **A JPEG 2000 image is named as one.** Images a PDF stores with `JPXDecode` came out as `application/octet-stream`. They are now `image/jp2` (a JP2-family file, or the `.jp2` / `.jpx` extension) or `image/j2c` (a bare codestream, or `.j2k` / `.j2c`). The bytes are still passed through unconverted.
+- **Extracted images in formats other than PNG, JPEG, GIF, BMP and WebP are no longer dropped.** SVG, TIFF, EMF, WMF, JPEG XR and JPEG 2000 images counted as 0x0 pixels, so the default `MinImageDimension` (`--min-image-dimension`, 100) removed them as small. The dimension filter now applies only where the size can be read; `MinImageSize` still applies to all.
+- **An extracted image file has the extension of its own format.** With the dimension filter off, those images were written as `.png`. One of an unidentified format is written as `.bin`.
+
 ## [0.73.0] - 2026-12-23
 
 ### Added

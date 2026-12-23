@@ -46,6 +46,32 @@ public class ImageMimeTypeDetectorTests
     }
 
     [Fact]
+    public void Detect_WithJpeg2000SignatureBox_ReturnsJp2()
+    {
+        byte[] jp2 = [0x00, 0x00, 0x00, 0x0C, 0x6A, 0x50, 0x20, 0x20, 0x0D, 0x0A, 0x87, 0x0A, 0, 0];
+
+        Assert.Equal("image/jp2", ImageMimeTypeDetector.Detect(jp2, "resource_1"));
+    }
+
+    [Fact]
+    public void Detect_WithBareJpeg2000Codestream_ReturnsJ2c()
+    {
+        byte[] codestream = [0xFF, 0x4F, 0xFF, 0x51, 0x00, 0x29];
+
+        Assert.Equal("image/j2c", ImageMimeTypeDetector.Detect(codestream, "resource_1"));
+    }
+
+    [Theory]
+    [InlineData("scan.jp2", "image/jp2")]
+    [InlineData("scan.JPX", "image/jp2")]
+    [InlineData("scan.j2k", "image/j2c")]
+    [InlineData("scan.j2c", "image/j2c")]
+    public void Detect_WithoutBytes_NamesJpeg2000FromTheExtension(string resourceId, string expected)
+    {
+        Assert.Equal(expected, ImageMimeTypeDetector.Detect(null, resourceId));
+    }
+
+    [Fact]
     public void Detect_WithNullData_FallsBackToExtensionGuess()
     {
         var result = ImageMimeTypeDetector.Detect(null, "media/image7.png");
