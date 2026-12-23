@@ -14,7 +14,7 @@ FileFlux is a .NET library that transforms various document formats into optimiz
 ### Key Features
 
 - **5-Stage Stateful Pipeline**: Extract → Rule-Refine → LLM-Refine → Chunk → Enrich
-- **Native Document Readers**: Rust FFI-based readers (Unpdf, Undoc, Unhwp) for 2-5x faster processing. The native binaries ship inside the parser NuGet packages, pinned per FileFlux release; nothing is downloaded at run time
+- **Native Document Readers**: Rust FFI-based readers (Unpdf, Undoc, Unhwp). The native binaries ship inside the parser NuGet packages, pinned per FileFlux release; nothing is downloaded at run time
 - **Multiple Document Formats**: PDF, DOCX, XLSX, PPTX, HWP, HWPX, Markdown, HTML, TXT, JSON, CSV
 - **Chunking Strategies**: Auto, Sentence, Paragraph, Token, Hierarchical, Semantic (`ChunkingStrategies` — see [Chunking Strategies](#chunking-strategies))
 - **Interface-Driven AI**: Define AI service interfaces, implement with your preferred provider
