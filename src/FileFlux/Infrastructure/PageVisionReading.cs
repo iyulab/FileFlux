@@ -1,4 +1,5 @@
 using FileFlux.Core;
+using FileFlux.Core.Infrastructure.Readers;
 
 namespace FileFlux.Infrastructure;
 
@@ -73,7 +74,13 @@ internal static class PageVisionReading
             {
                 var result = await reader.ExtractTextAsync(
                     image.Png,
-                    new ImageToTextOptions { ImageTypeHint = "document", ExtractStructure = true },
+                    new ImageToTextOptions
+                    {
+                        Purpose = ImageToTextPurpose.PageRender,
+                        PageNumber = page,
+                        ImageTypeHint = "document",
+                        ExtractStructure = true
+                    },
                     cancellationToken).ConfigureAwait(false);
                 // A cancelled call answered with an error message is a cancellation, not a failed page.
                 ImageToTextCancellation.ThrowIfCancelledBehindError(result, cancellationToken);
@@ -98,11 +105,14 @@ internal static class PageVisionReading
 
             record = record with { Text = read };
             var spans = spansByPage.GetValueOrDefault(page) ?? [];
-            var native = string.Concat(spans.Select(s => content.Text[s.Start..s.End]));
-            var absent = !quality.HasTextLayer || quality.Characters == 0 || quality.OcrLayerSuppressed || native.Trim().Length == 0;
+            // A reference to a picture says where it was; it is not text the page would lose.
+            var native = PdfDocumentReader.WithoutImageReferences(string.Concat(spans.Select(s => content.Text[s.Start..s.End])));
+            var characters = native.Count(c => !char.IsWhiteSpace(c));
+            var absent = !quality.HasTextLayer || quality.OcrLayerSuppressed || characters == 0;
+            var picture = !absent && quality.ImageCoverage >= options.PicturePageMinCoverage && characters <= options.PicturePageMaxCharacters;
             var lost = quality.UndecodableContentStreams > 0 || quality.SuppressedTextRuns > 0 || quality.ReplacementCharacters > 0;
 
-            if (!absent && !lost)
+            if (!absent && !lost && !picture)
             {
                 reads.Add(record with { Outcome = PageReadOutcome.Kept, Reason = PageRead.NativeTextReadable });
                 continue;
@@ -120,11 +130,18 @@ internal static class PageVisionReading
                 continue;
             }
 
+            var replacement = read;
             if (!absent)
             {
                 var coverage = PageScopedRefinement.NativeCoverage(native, read);
                 record = record with { NativeCoverage = coverage };
-                if (coverage < options.MinNativeCoverage)
+                if (coverage < options.MinNativeCoverage && picture)
+                {
+                    // A page number or a caption the read left out: both fit on the page, so nothing is given up.
+                    var own = native.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+                    replacement = string.Join('\n', own) + "\n\n" + read;
+                }
+                else if (coverage < options.MinNativeCoverage)
                 {
                     reads.Add(record with { Outcome = PageReadOutcome.Kept, Reason = PageRead.LowCoverage });
                     continue;
@@ -133,16 +150,17 @@ internal static class PageVisionReading
 
             if (spans.Count == 0)
             {
-                insert.Add((page, read));
+                insert.Add((page, replacement));
             }
             else
             {
                 // The page's text goes where its first span was; any further span of the page is emptied.
-                replace[spans[0]] = PageSplice.Reframe(content.Text[spans[0].Start..spans[0].End], read);
+                replace[spans[0]] = PageSplice.Reframe(content.Text[spans[0].Start..spans[0].End], replacement);
                 foreach (var extra in spans.Skip(1))
                     replace[extra] = string.Empty;
             }
 
+            ReplaceBlocks(content.Blocks, page, replacement);
             reads.Add(record with { Outcome = PageReadOutcome.Replaced });
         }
 
@@ -157,10 +175,24 @@ internal static class PageVisionReading
         var replacedPages = reads.Where(r => r.Outcome == PageReadOutcome.Replaced).Select(r => r.Page).ToHashSet();
         foreach (var image in content.Images.Where(i => i.PageNumber is int p && replacedPages.Contains(p)))
             image.ReadAsPage = true;
+        PdfDocumentReader.ClearNoTextLayer(content);
+        PagesWithoutTextNote.Update(content);
         var replaced = reads.Count(r => r.Outcome == PageReadOutcome.Replaced);
         content.Hints["page_reads"] = reads.Count;
         content.Hints["page_reads_replaced"] = replaced;
         foreach (var failed in reads.Where(r => r.Outcome == PageReadOutcome.Failed))
             content.Warnings.Add($"Page {failed.Page} could not be read as an image ({failed.Reason}); it keeps its text");
+    }
+
+    /// <summary>One block with the read in the place of the page's blocks, so the blocks say what the text says.</summary>
+    private static void ReplaceBlocks(List<TextBlock> blocks, int page, string text)
+    {
+        var at = blocks.FindIndex(b => b.PageNumber >= page);
+        if (at < 0)
+            at = blocks.Count;
+        // Between two neighbours' orders when the page had no block: the order stays sorted, and a tie keeps the list's order.
+        var order = at < blocks.Count ? blocks[at].Order : blocks.Count == 0 ? 0 : blocks[^1].Order + 1;
+        blocks.RemoveAll(b => b.PageNumber == page);
+        blocks.Insert(at, new TextBlock { Content = text, PageNumber = page, Order = order, Props = { ["read_as_page"] = true } });
     }
 }

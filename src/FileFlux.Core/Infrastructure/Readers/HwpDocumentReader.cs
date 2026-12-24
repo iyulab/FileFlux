@@ -303,9 +303,13 @@ public sealed partial class HwpDocumentReader : IDocumentReader
         if (MarkdownTables.Contains(markdown)) structuralHints["has_tables"] = true;
         if (ListRegex().IsMatch(markdown)) structuralHints["has_lists"] = true;
 
+        var (tables, blocks) = ParserTableJson.TryReadStructure(
+            () => doc.ToJson(compact: true), layoutInferred: false, sectionsArePages: false, warnings);
+
         var raw = new RawContent
         {
-            Tables = ParserTableJson.TryReadTables(() => doc.ToJson(compact: true), layoutInferred: false, warnings),
+            Tables = tables,
+            Blocks = blocks,
             Text = markdown,
             File = file,
             Hints = structuralHints,

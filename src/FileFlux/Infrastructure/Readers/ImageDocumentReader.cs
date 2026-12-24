@@ -99,7 +99,7 @@ public sealed class ImageDocumentReader : IDocumentReader
         ?? throw new InvalidOperationException("No IImageToTextService is registered; picture files are not supported.");
 
     // The same hint the page reader gives for a scanned page: a picture handed to this reader is a document image.
-    private static ImageToTextOptions ReadOptions() => new() { ImageTypeHint = "document", ExtractStructure = true };
+    private static ImageToTextOptions ReadOptions() => new() { Purpose = ImageToTextPurpose.ImageFile, ImageTypeHint = "document", ExtractStructure = true };
 
     internal RawContent ToRawContent(ImageToTextResult result, SourceFileInfo file)
     {

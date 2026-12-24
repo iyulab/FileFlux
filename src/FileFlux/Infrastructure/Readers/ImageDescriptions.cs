@@ -60,6 +60,7 @@ internal static class ImageDescriptions
         string title,
         string readerType,
         ImageDescriptionFormat format,
+        ExtractOptions? options,
         IImageToTextService? imageToTextService,
         IImageRelevanceEvaluator? relevanceEvaluator,
         CancellationToken cancellationToken)
@@ -78,7 +79,7 @@ internal static class ImageDescriptions
             var includedImageCount = 0;
             var excludedImageCount = 0;
 
-            var documentImages = await DescribeAsync(imageToTextService, baseContent.Images, format.ImageTypeHint, cancellationToken).ConfigureAwait(false);
+            var documentImages = await DescribeAsync(imageToTextService, ImagesToDescribe(baseContent, options), format.ImageTypeHint, cancellationToken).ConfigureAwait(false);
 
             if (documentImages.Count != 0)
             {
@@ -182,6 +183,12 @@ internal static class ImageDescriptions
         return enhanced;
     }
 
+    /// <summary><see cref="ExtractOptions.DescribeEmbeddedImages"/>: all images, or only the rendered slides.</summary>
+    private static IEnumerable<ImageInfo> ImagesToDescribe(RawContent content, ExtractOptions? options) =>
+        (options ?? ExtractOptions.Default).DescribeEmbeddedImages
+            ? content.Images
+            : content.Images.Where(image => image.RenderedPage is not null);
+
     /// <summary>
     /// Describes each image that has data, is not on a page already read as a whole, and is not decorative. An image the
     /// service fails on is skipped; the others are still described.
@@ -211,6 +218,8 @@ internal static class ImageDescriptions
             {
                 var options = new ImageToTextOptions
                 {
+                    Purpose = image.RenderedPage is null ? ImageToTextPurpose.EmbeddedImage : ImageToTextPurpose.SlideRender,
+                    PageNumber = image.PageNumber,
                     ImageTypeHint = imageTypeHint,
                     Quality = "medium",
                     ExtractStructure = true

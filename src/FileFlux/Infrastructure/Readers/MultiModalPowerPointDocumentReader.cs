@@ -69,18 +69,18 @@ public class MultiModalPowerPointDocumentReader : IDocumentReader
     public async Task<RawContent> ExtractAsync(string filePath, ExtractOptions? options = null, CancellationToken cancellationToken = default)
     {
         var baseContent = await _basePowerPointReader.ExtractAsync(filePath, options, cancellationToken).ConfigureAwait(false);
-        return await DescribeImagesAsync(baseContent, Path.GetFileNameWithoutExtension(filePath), cancellationToken).ConfigureAwait(false);
+        return await DescribeImagesAsync(baseContent, Path.GetFileNameWithoutExtension(filePath), options, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="ExtractAsync(string, ExtractOptions?, CancellationToken)"/>
     public async Task<RawContent> ExtractAsync(Stream stream, string fileName, ExtractOptions? options = null, CancellationToken cancellationToken = default)
     {
         var baseContent = await _basePowerPointReader.ExtractAsync(stream, fileName, options, cancellationToken).ConfigureAwait(false);
-        return await DescribeImagesAsync(baseContent, Path.GetFileNameWithoutExtension(fileName), cancellationToken).ConfigureAwait(false);
+        return await DescribeImagesAsync(baseContent, Path.GetFileNameWithoutExtension(fileName), options, cancellationToken).ConfigureAwait(false);
     }
 
-    private Task<RawContent> DescribeImagesAsync(RawContent baseContent, string title, CancellationToken cancellationToken) =>
-        ImageDescriptions.AppendAsync(baseContent, title, ReaderType, s_format, _imageToTextService, _relevanceEvaluator, cancellationToken);
+    private Task<RawContent> DescribeImagesAsync(RawContent baseContent, string title, ExtractOptions? options, CancellationToken cancellationToken) =>
+        ImageDescriptions.AppendAsync(baseContent, title, ReaderType, s_format, options, _imageToTextService, _relevanceEvaluator, cancellationToken);
 
     // A rendered slide is the slide itself; an embedded picture names the slides that show it.
     private static string Label(ImageInfo image, int number)

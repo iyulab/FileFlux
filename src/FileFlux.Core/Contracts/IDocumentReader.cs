@@ -65,8 +65,8 @@ public interface IDocumentReader
 /// </summary>
 /// <remarks>
 /// The readers shipped here produce Markdown text (tables and headings inline) plus images. The PDF, Word, PowerPoint,
-/// Excel and HWP readers also fill <see cref="RawContent.Tables"/> with the same tables as structured data; none fills
-/// <see cref="RawContent.Blocks"/>. The four switches that promised structured table/block extraction
+/// Excel and HWP readers also fill <see cref="RawContent.Tables"/> with the same tables as structured data and
+/// <see cref="RawContent.Blocks"/> with the text around them, without Markdown. The four switches that promised structured table/block extraction
 /// (<c>ExtractTables</c>, <c>DetectBlockTypes</c>, <c>PreserveCoordinates</c>, <c>MinTableConfidence</c>) and the
 /// <c>CustomOptions</c> bag were read by nothing and were removed in 0.25.0.
 /// </remarks>
@@ -90,6 +90,23 @@ public class ExtractOptions
     /// Page range to extract (null for all pages).
     /// </summary>
     public (int Start, int End)? PageRange { get; set; }
+
+    /// <summary>
+    /// Whether the PDF, Word, PowerPoint and Excel readers send the pictures embedded in a document to the registered
+    /// <c>IImageToTextService</c> and append its descriptions to the text. Default true. False leaves the pictures in
+    /// <see cref="RawContent.Images"/> undescribed, for a consumer that registers the service only for
+    /// <see cref="PageReading"/> or describes pictures itself. Pages read through <see cref="PageReading"/> and slides
+    /// drawn through <see cref="SlideRendering"/> are asked for on their own and are still sent.
+    /// </summary>
+    public bool DescribeEmbeddedImages { get; set; } = true;
+
+    /// <summary>
+    /// Whether a workbook's text repeats the value of a cell merged over several rows on each row it covers, so that a
+    /// row on its own (a table split into chunks) still says which group it belongs to. Default true. A cell merged only
+    /// over columns is written once, and <see cref="RawContent.Tables"/> keeps the merge as it is
+    /// (<see cref="TableData.MergedCells"/>). Applies to <c>.xlsx</c>/<c>.xls</c>, whose tables FileFlux writes itself.
+    /// </summary>
+    public bool RepeatMergedCells { get; set; } = true;
 
     /// <summary>
     /// Render pages the page record selects and read them through the registered <c>IImageToTextService</c> (PDF, with

@@ -471,8 +471,7 @@ public partial class PdfDocumentReader : IDocumentReader
             structuralHints["extraction_failure_reason"] = reason;
             warnings.Add(reason switch
             {
-                "no_text_layer" => "PDF contains no extractable text (image-only/scanned document). " +
-                    "Text extraction requires OCR, which is outside the text extractor's scope.",
+                EmptyExtraction.NoTextLayer => NoTextLayerWarning,
                 "text_not_extracted" => UndecodableStreamsWarning(undecodableStreams) +
                     " No text was extracted; the document is not known to be blank or scanned.",
                 DocumentDamagedReason => "No text could be read from this PDF, and the file is damaged (" +
@@ -575,9 +574,13 @@ public partial class PdfDocumentReader : IDocumentReader
             structuralHints["image_count"] = extractedImages.Count;
         }
 
-        return new RawContent
+        var (tables, blocks) = ParserTableJson.TryReadStructure(
+            () => doc.ToJson(compact: true), layoutInferred: true, sectionsArePages: false, warnings);
+
+        var content = new RawContent
         {
-            Tables = ParserTableJson.TryReadTables(() => doc.ToJson(compact: true), layoutInferred: true, warnings),
+            Tables = tables,
+            Blocks = blocks,
             Text = markdown,
             Spans = pageSpans,
             Quality = new ExtractionQuality { Pages = pageQuality },
@@ -596,6 +599,8 @@ public partial class PdfDocumentReader : IDocumentReader
             Images = extractedImages,
             ReaderType = "PdfReader"
         };
+        PagesWithoutTextNote.Update(content);
+        return content;
     }
 
     /// <summary>
@@ -640,16 +645,17 @@ public partial class PdfDocumentReader : IDocumentReader
     internal static IReadOnlyList<PageQuality> ReadPageQuality(
         UnpdfDocument doc, string text, IReadOnlyList<SourceSpan> spans, List<string> warnings)
     {
-        var byPage = new Dictionary<int, (int Characters, int Replacements)>();
+        var byPage = new Dictionary<int, (int Characters, int TextCharacters, int Replacements)>();
         foreach (var span in spans)
         {
             if (span.Page is not int page)
                 continue;
             var slice = text.AsSpan(span.Start, span.End - span.Start);
             var replacements = slice.Count('�');
+            var textCharacters = WithoutImageReferences(slice.ToString()).Count(c => !char.IsWhiteSpace(c));
             byPage[page] = byPage.TryGetValue(page, out var seen)
-                ? (seen.Characters + slice.Length, seen.Replacements + replacements)
-                : (slice.Length, replacements);
+                ? (seen.Characters + slice.Length, seen.TextCharacters + textCharacters, seen.Replacements + replacements)
+                : (slice.Length, textCharacters, replacements);
         }
 
         try
@@ -658,14 +664,16 @@ public partial class PdfDocumentReader : IDocumentReader
             for (var page = 1; page <= doc.SectionCount; page++)
             {
                 var stats = doc.GetPageStats(page);
-                var (characters, replacements) = byPage.GetValueOrDefault(page);
+                var (characters, textCharacters, replacements) = byPage.GetValueOrDefault(page);
                 pages.Add(new PageQuality(page)
                 {
                     Characters = characters,
+                    TextCharacters = textCharacters,
                     ReplacementCharacters = replacements,
                     TextOperators = Saturate(stats.TextOpCount),
                     ImageOperators = Saturate(stats.ImageOpCount),
                     FormOperators = Saturate(stats.FormOpCount),
+                    FillOperators = Saturate(stats.FillOpCount),
                     OcrLayerSuppressed = stats.OcrTextSuppressed,
                     SuppressedTextRuns = Saturate(stats.SuppressedTextRuns),
                     UndecodableContentStreams = Saturate(stats.UndecodableContentStreams),
@@ -989,5 +997,22 @@ public partial class PdfDocumentReader : IDocumentReader
 
     /// <summary>Whether <paramref name="markdown"/> holds any text once its image references are removed.</summary>
     internal static bool HasTextBeyondImageReferences(string markdown) =>
-        !string.IsNullOrWhiteSpace(markdown) && !string.IsNullOrWhiteSpace(ImageRegex().Replace(markdown, string.Empty));
+        !string.IsNullOrWhiteSpace(markdown) && !string.IsNullOrWhiteSpace(WithoutImageReferences(markdown));
+
+    private const string NoTextLayerWarning = "PDF contains no extractable text (image-only/scanned document). " +
+        "Text extraction requires OCR, which is outside the text extractor's scope.";
+
+    /// <summary>Takes back «this scan needs OCR» once page reading gave the document its text.</summary>
+    internal static void ClearNoTextLayer(RawContent content)
+    {
+        if (!HasTextBeyondImageReferences(content.Text)
+            || !content.Hints.TryGetValue(EmptyExtraction.HintKey, out var reason) || reason is not EmptyExtraction.NoTextLayer)
+            return;
+
+        content.Hints.Remove(EmptyExtraction.HintKey);
+        content.Warnings.Remove(NoTextLayerWarning);
+    }
+
+    /// <summary><paramref name="markdown"/> without its image references, which say where a picture was and are not text.</summary>
+    internal static string WithoutImageReferences(string markdown) => ImageRegex().Replace(markdown, string.Empty);
 }

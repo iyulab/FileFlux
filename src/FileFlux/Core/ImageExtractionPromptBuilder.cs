@@ -35,6 +35,9 @@ public static class ImageExtractionPromptBuilder
     {
         var prompt = "Analyze this image for text extraction and visual description.\n\n";
 
+        if (options.Purpose is ImageToTextPurpose.PageRender)
+            prompt += "CONTEXT: The image is a whole page of a document. Transcribe all of its text in reading order; do not summarize or leave out parts.\n\n";
+
         prompt += "SUCCESS CRITERIA:\n";
         prompt += "1. If readable text exists (OCR): Extract all visible text content\n";
         prompt += "2. If no readable text: Describe the visual content (objects, scenes, activities)\n";

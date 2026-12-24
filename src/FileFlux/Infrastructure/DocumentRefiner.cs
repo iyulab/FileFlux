@@ -212,7 +212,10 @@ public sealed partial class DocumentRefiner : IDocumentRefiner
     /// </summary>
     private static int CalculatePageCount(RawContent raw)
     {
-        // First, try to get page count from blocks
+        if (raw.Quality.Pages.Count > 0)
+            return raw.Quality.Pages.Count;
+
+        // Slides and sheets: the last one that has text
         if (raw.Blocks.Count > 0)
         {
             var maxPageNumber = raw.Blocks.Max(b => b.PageNumber);

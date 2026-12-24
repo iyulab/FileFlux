@@ -50,6 +50,30 @@ public class MultiModalImageDescriptionTests
 
     [Theory]
     [MemberData(nameof(Formats))]
+    public async Task DescribeEmbeddedImagesOff_KeepsTheImages_AndCallsNoService(string format)
+    {
+        var service = new CountingImageToTextService();
+        var reader = Reader(format, service);
+        var path = await FixtureAsync(format);
+        try
+        {
+            var content = await reader.ExtractAsync(path, new ExtractOptions { DescribeEmbeddedImages = false }, TestContext.Current.CancellationToken);
+
+            Assert.Equal(0, service.Calls);
+            Assert.NotEmpty(content.Images);
+            Assert.DoesNotContain("IMAGE_START", content.Text, StringComparison.Ordinal);
+
+            await reader.ExtractAsync(path, cancellationToken: TestContext.Current.CancellationToken);
+            Assert.Equal(ImageToTextPurpose.EmbeddedImage, service.LastOptions!.Purpose);
+        }
+        finally
+        {
+            DeleteIfGenerated(format, path);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
     public async Task ExtractImagesOff_DescribesNothing_OnTheFilePath(string format)
     {
         var service = new CountingImageToTextService();
@@ -199,7 +223,7 @@ public class MultiModalImageDescriptionTests
         };
 
         var described = await ImageDescriptions.AppendAsync(
-            content, "test", "TestReader", format, new CountingImageToTextService(), relevanceEvaluator: null,
+            content, "test", "TestReader", format, options: null, new CountingImageToTextService(), relevanceEvaluator: null,
             TestContext.Current.CancellationToken);
 
         Assert.StartsWith("| Quarter | Revenue |" + "\n" + "| Q4 | 120 |" + "\n" + "<!-- ", described.Text, StringComparison.Ordinal);
@@ -384,6 +408,8 @@ public class MultiModalImageDescriptionTests
 
         public int Calls => Volatile.Read(ref _calls);
 
+        public ImageToTextOptions? LastOptions { get; private set; }
+
         public IEnumerable<string> SupportedImageFormats => ["png", "jpeg", "gif"];
 
         public string ProviderName => "Counting";
@@ -392,6 +418,7 @@ public class MultiModalImageDescriptionTests
             byte[] imageData, ImageToTextOptions? options = null, CancellationToken cancellationToken = default)
         {
             Interlocked.Increment(ref _calls);
+            LastOptions = options;
             return Task.FromResult(new ImageToTextResult { ExtractedText = Description, ImageType = "chart" });
         }
 

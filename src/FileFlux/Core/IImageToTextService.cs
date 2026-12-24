@@ -1,3 +1,4 @@
+using FileFlux.Core;
 using FileFlux.Domain;
 
 namespace FileFlux;
@@ -57,10 +58,41 @@ public interface IImageToTextService
 }
 
 /// <summary>
+/// 그림을 왜 보냈는지 (<see cref="ImageToTextOptions.Purpose"/>)
+/// </summary>
+public enum ImageToTextPurpose
+{
+    /// <summary>호출한 쪽이 밝히지 않았다.</summary>
+    Unspecified = 0,
+
+    /// <summary>PDF 쪽을 그린 그림 (<see cref="ExtractOptions.PageReading"/>). 결과가 그 쪽의 글을 대신할 수 있다 — 옮겨 적기가 맞다.</summary>
+    PageRender = 1,
+
+    /// <summary>문서 안에 든 그림. 결과가 글 뒤에 설명으로 붙는다.</summary>
+    EmbeddedImage = 2,
+
+    /// <summary>프레젠테이션 슬라이드를 그린 그림 (<see cref="ExtractOptions.SlideRendering"/>).</summary>
+    SlideRender = 3,
+
+    /// <summary>문서로 건네받은 그림 파일. 결과가 문서의 글이다.</summary>
+    ImageFile = 4
+}
+
+/// <summary>
 /// 이미지에서 텍스트 추출 옵션
 /// </summary>
 public class ImageToTextOptions
 {
+    /// <summary>
+    /// 그림을 보낸 까닭. 서비스 하나가 쪽에는 옮겨 적기, 그림에는 설명 프롬프트를 고를 수 있다.
+    /// </summary>
+    public ImageToTextPurpose Purpose { get; set; }
+
+    /// <summary>
+    /// 그림이 있는 쪽 · 슬라이드의 번호 (1부터). 모르면 null
+    /// </summary>
+    public int? PageNumber { get; set; }
+
     /// <summary>
     /// 추출할 텍스트 언어 (기본값: "auto" - 자동 감지)
     /// </summary>

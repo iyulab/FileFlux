@@ -588,6 +588,8 @@ public sealed partial class FluxDocumentProcessor
                     image.Data,
                     new ImageToTextOptions
                     {
+                        Purpose = ImageToTextPurpose.EmbeddedImage,
+                        PageNumber = image.PageNumber,
                         Language = "auto",
                         Quality = "medium",
                         ExtractStructure = true

@@ -17,6 +17,45 @@ public class ParserTableTests
     private static readonly string VerticalMergeFixture =
         Path.Combine(AppContext.BaseDirectory, "Fixtures", "vertical-merge.xlsx");
 
+    // ---- a merged label on every row it covers ----------------------------------------------------------------
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Excel_AValueMergedOverRows_IsRepeated_UnlessTurnedOff(bool repeat)
+    {
+        var options = repeat ? null : new ExtractOptions { RepeatMergedCells = false };
+        var content = await new ExcelDocumentReader().ExtractAsync(VerticalMergeFixture, options, TestContext.Current.CancellationToken);
+
+        var table = content.Tables[0];
+        var merge = table.MergedCells.First(m => m.EndRow > m.StartRow);
+        Assert.Equal(string.Empty, table.Cells[merge.EndRow][merge.StartCol]);
+        var lines = content.Text.Split('\n').Where(l => l.StartsWith('|')).ToList();
+        Assert.Equal(repeat ? merge.EndRow - merge.StartRow + 1 : 1, lines.Count(l => l.Contains($"| {merge.Content} |", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void Render_RepeatsDownNotAcross_AndNeverFromTheHeader()
+    {
+        var table = new TableData
+        {
+            HasHeader = true,
+            Cells = [["Region", "Hall", "Seats"], ["North", "", "1"], ["", "", "2"], ["Total", "", ""], ["", "x", "3"]],
+            MergedCells =
+            [
+                new MergedCell { StartRow = 1, EndRow = 2, StartCol = 0, EndCol = 1, Content = "North" },
+                new MergedCell { StartRow = 3, EndRow = 3, StartCol = 0, EndCol = 2, Content = "Total" },
+                new MergedCell { StartRow = 0, EndRow = 4, StartCol = 2, EndCol = 2, Content = "Seats" }
+            ]
+        };
+
+        Assert.Equal(
+            "| Region | Hall | Seats |\n| --- | --- | --- |\n| North |  | 1 |\n| North |  | 2 |\n| Total |  |  |\n|  | x | 3 |",
+            TableMarkdown.Render(table, repeatMergedCells: true));
+        Assert.Contains("|  |  | 2 |", TableMarkdown.Render(table), StringComparison.Ordinal);
+        Assert.Equal("", table.Cells[2][0]);
+    }
+
     // ---- grid expansion: a row under a vertical merge has no cell at the covered position ----------------------
 
     [Fact]
@@ -132,7 +171,7 @@ public class ParserTableTests
         var tableLines = content.Text.Split('\n').Where(l => l.StartsWith('|')).ToList();
         Assert.Equal(5, tableLines.Count); // header, delimiter, 3 data rows
         Assert.All(tableLines, line => Assert.Equal(3, line.Count(ch => ch == '|') - 1));
-        Assert.Contains("|  | y | 2. upgrade |", tableLines);
+        Assert.Contains("| A | y | 2. upgrade |", tableLines); // the merged label, on the row it covers
         Assert.Contains("## Procedure", content.Text, StringComparison.Ordinal);
 
         var table = Assert.Single(content.Tables);

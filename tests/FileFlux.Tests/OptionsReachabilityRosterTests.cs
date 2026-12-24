@@ -63,7 +63,8 @@ public class OptionsReachabilityRosterTests
         // ImageToTextOptions.Language D — a contract member the consumer's IImageToTextService reads (the CLI's three
         // vision providers do); the library's five call sites pass the literal "auto" where a pipeline knob would be, and
         // the shipped LMSupply OCR takes its hint from LMSupplyOptions.OcrLanguageHint at load time (knob design open).
-        ["FileFlux.ImageToTextOptions"] = ["Language"],
+        // ImageToTextOptions.PageNumber D — likewise for the consumer's service (which page a render or picture is from).
+        ["FileFlux.ImageToTextOptions"] = ["Language", "PageNumber"],
     };
 
     /// <summary>

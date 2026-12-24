@@ -7,7 +7,10 @@ namespace FileFlux.Core;
 /// <remarks>
 /// A read replaces a page's text when the page has no readable text (no text layer, no characters, or a suppressed OCR
 /// layer), or when it lost content (undecodable content streams, discarded text runs, U+FFFD) and the read keeps at least
-/// <see cref="MinNativeCoverage"/> of the text the page did have. A render that could not paint everything the page
+/// <see cref="MinNativeCoverage"/> of the text the page did have. It also replaces the text of a picture page: a page
+/// pictures cover (<see cref="PicturePageMinCoverage"/>) with next to no text of its own
+/// (<see cref="PicturePageMaxCharacters"/>), such as a page saved as image strips under a page number. If such a read does
+/// not contain that little text, the text stays and the read follows it. A render that could not paint everything the page
 /// asks for (text in a font that is not embedded and has no stand-in face — composite CJK fonts, Type 3 and symbolic fonts —
 /// image codecs, inline images, undecodable content) never replaces text,
 /// and a page with tables in <see cref="RawContent.Tables"/> keeps its text so tables and table blocks stay aligned. Every
@@ -31,6 +34,18 @@ public sealed class PageReadingOptions
     /// orders words differently from the text layer keeps everything. Default 0.9.
     /// </summary>
     public double MinNativeCoverage { get; set; } = 0.9;
+
+    /// <summary>
+    /// The least <see cref="PageQuality.ImageCoverage"/> of a picture page (see the class remarks). Default 0.5; above 1
+    /// turns the rule off, so a page with any readable text keeps it.
+    /// </summary>
+    public double PicturePageMinCoverage { get; set; } = 0.5;
+
+    /// <summary>
+    /// The most characters, whitespace and image references not counted, a picture page has of its own (see the class
+    /// remarks). Default 50.
+    /// </summary>
+    public int PicturePageMaxCharacters { get; set; } = 50;
 }
 
 /// <summary>What happened to a page selected by <see cref="PageReadingOptions.SelectPages"/>.</summary>
@@ -56,7 +71,7 @@ public sealed record PageRead(int Page)
     /// <summary>The selected pages exceeded <see cref="PageReadingOptions.MaxPages"/>.</summary>
     public const string OverBudget = "over_budget";
 
-    /// <summary>The page has readable text and lost none, so the read is guidance only.</summary>
+    /// <summary>The page has readable text, lost none and is not a picture page, so the read is guidance only.</summary>
     public const string NativeTextReadable = "native_text_readable";
 
     /// <summary>The read kept less than <see cref="PageReadingOptions.MinNativeCoverage"/> of the page's text.</summary>
@@ -101,7 +116,8 @@ public sealed record PageRead(int Page)
 
     /// <summary>
     /// Share of the page's text the read kept (word by word, however spaced — see
-    /// <see cref="PageReadingOptions.MinNativeCoverage"/>); null when it was not compared.
+    /// <see cref="PageReadingOptions.MinNativeCoverage"/>); null when it was not compared. A replaced picture page below
+    /// that share has its own text in front of the read.
     /// </summary>
     public double? NativeCoverage { get; init; }
 }

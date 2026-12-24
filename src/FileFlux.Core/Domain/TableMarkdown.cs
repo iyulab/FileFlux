@@ -16,8 +16,9 @@ namespace FileFlux.Core;
 /// </para>
 /// <para>
 /// GFM has no spans: a merged cell's text sits in its first (top-left) position and the positions it covers stay empty,
-/// so values to its right keep their columns. <see cref="TableData.MergedCells"/> carries the spans for a consumer that
-/// needs them.
+/// so values to its right keep their columns. <see cref="Render(TableData, bool)"/> can repeat the text of a cell merged
+/// over several body rows on each of them, so a row read on its own (a table split into chunks) still says its group.
+/// <see cref="TableData.MergedCells"/> carries the spans for a consumer that needs them.
 /// </para>
 /// </remarks>
 public static class TableMarkdown
@@ -26,7 +27,17 @@ public static class TableMarkdown
     /// Renders <paramref name="table"/> as a GFM table, without a trailing newline. Returns an empty string for a table
     /// with no rows or no columns.
     /// </summary>
-    public static string Render(TableData table)
+    public static string Render(TableData table) => Render(table, repeatMergedCells: false);
+
+    /// <summary>
+    /// Renders <paramref name="table"/> as a GFM table, without a trailing newline.
+    /// </summary>
+    /// <param name="table">The table.</param>
+    /// <param name="repeatMergedCells">
+    /// Write the text of a cell merged over several body rows on every row it covers, in its first column. A cell merged
+    /// only over columns is still written once, and a header cell is not repeated into the body.
+    /// </param>
+    public static string Render(TableData table, bool repeatMergedCells)
     {
         ArgumentNullException.ThrowIfNull(table);
 
@@ -69,7 +80,8 @@ public static class TableMarkdown
         for (var r = firstBodyRow; r < table.Cells.Length; r++)
         {
             sb.Append('\n');
-            AppendRow(sb, table.Cells[r] ?? [], columns);
+            var row = table.Cells[r] ?? [];
+            AppendRow(sb, repeatMergedCells ? WithMergedLabels(table, row, r, firstBodyRow, columns) : row, columns);
         }
 
         return sb.ToString();
@@ -113,6 +125,30 @@ public static class TableMarkdown
         }
 
         return combined;
+    }
+
+    /// <summary><paramref name="row"/> with the text of each body cell merged down onto it, where the row has none of its own.</summary>
+    private static string[] WithMergedLabels(TableData table, string[] row, int r, int firstBodyRow, int columns)
+    {
+        string[]? filled = null;
+        foreach (var merged in table.MergedCells)
+        {
+            var c = merged.StartCol;
+            if (merged.StartRow < firstBodyRow || r <= merged.StartRow || r > merged.EndRow || c >= columns)
+                continue;
+            if (c < row.Length && !string.IsNullOrWhiteSpace(row[c]))
+                continue;
+
+            if (filled is null)
+            {
+                filled = new string[columns];
+                row.CopyTo(filled, 0);
+            }
+
+            filled[c] = LabelAt(table, merged.StartRow, c);
+        }
+
+        return filled ?? row;
     }
 
     private static string LabelAt(TableData table, int row, int col)

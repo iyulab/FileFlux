@@ -124,7 +124,7 @@ public class ImageProcessor
                             Trace.TraceInformation($"[Verbose] Analyzing image {savedIndex} with AI...");
                         }
                         var aiResult = await imageToTextService.ExtractTextAsync(
-                            imageInfo.Data, null, cancellationToken).ConfigureAwait(false);
+                            imageInfo.Data, new ImageToTextOptions { Purpose = ImageToTextPurpose.EmbeddedImage }, cancellationToken).ConfigureAwait(false);
                         ImageToTextCancellation.ThrowIfCancelledBehindError(aiResult, cancellationToken);
                         processedImage.AIDescription = aiResult.ExtractedText;
                     }
@@ -293,7 +293,7 @@ public class ImageProcessor
                             Trace.TraceInformation($"[Verbose] Analyzing image {imageIndex} with AI...");
                         }
                         var aiResult = await imageToTextService.ExtractTextAsync(
-                            imageBytes, null, cancellationToken).ConfigureAwait(false);
+                            imageBytes, new ImageToTextOptions { Purpose = ImageToTextPurpose.EmbeddedImage }, cancellationToken).ConfigureAwait(false);
                         ImageToTextCancellation.ThrowIfCancelledBehindError(aiResult, cancellationToken);
                         processedImage.AIDescription = aiResult.ExtractedText;
                     }

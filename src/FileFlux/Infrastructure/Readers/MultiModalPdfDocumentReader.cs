@@ -79,7 +79,7 @@ public class MultiModalPdfDocumentReader : IDocumentReader
             await ReadPagesAsync(doc, baseContent, pageReading, cancellationToken).ConfigureAwait(false);
         }
 
-        return await DescribeImagesAsync(baseContent, Path.GetFileNameWithoutExtension(filePath), cancellationToken).ConfigureAwait(false);
+        return await DescribeImagesAsync(baseContent, Path.GetFileNameWithoutExtension(filePath), options, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="ExtractAsync(string, ExtractOptions?, CancellationToken)"/>
@@ -101,11 +101,11 @@ public class MultiModalPdfDocumentReader : IDocumentReader
             baseContent = await _basePdfReader.ExtractAsync(stream, fileName, options, cancellationToken).ConfigureAwait(false);
         }
 
-        return await DescribeImagesAsync(baseContent, Path.GetFileNameWithoutExtension(fileName), cancellationToken).ConfigureAwait(false);
+        return await DescribeImagesAsync(baseContent, Path.GetFileNameWithoutExtension(fileName), options, cancellationToken).ConfigureAwait(false);
     }
 
-    private Task<RawContent> DescribeImagesAsync(RawContent baseContent, string title, CancellationToken cancellationToken) =>
-        ImageDescriptions.AppendAsync(baseContent, title, ReaderType, s_format, _imageToTextService, _relevanceEvaluator, cancellationToken);
+    private Task<RawContent> DescribeImagesAsync(RawContent baseContent, string title, ExtractOptions? options, CancellationToken cancellationToken) =>
+        ImageDescriptions.AppendAsync(baseContent, title, ReaderType, s_format, options, _imageToTextService, _relevanceEvaluator, cancellationToken);
 
     /// <summary>
     /// <see cref="ExtractOptions.PageReading"/>: renders the selected pages of <paramref name="doc"/> and reads them through

@@ -193,7 +193,7 @@ public class ExcelDocumentReader : IDocumentReader
 
         try
         {
-            return ImageExtractionPolicy.Apply(await Task.Run(() => ExtractExcelContent(filePath, cancellationToken), cancellationToken).ConfigureAwait(false), options);
+            return ImageExtractionPolicy.Apply(await Task.Run(() => ExtractExcelContent(filePath, options, cancellationToken), cancellationToken).ConfigureAwait(false), options);
         }
         catch (UndocException ex)
         {
@@ -237,7 +237,7 @@ public class ExcelDocumentReader : IDocumentReader
             await stream.CopyToAsync(memoryStream, cancellationToken).ConfigureAwait(false);
             var bytes = memoryStream.ToArray();
 
-            return ImageExtractionPolicy.Apply(await Task.Run(() => ExtractExcelContentFromBytes(bytes, fileName, cancellationToken), cancellationToken).ConfigureAwait(false), options);
+            return ImageExtractionPolicy.Apply(await Task.Run(() => ExtractExcelContentFromBytes(bytes, fileName, options, cancellationToken), cancellationToken).ConfigureAwait(false), options);
         }
         catch (UndocException ex)
         {
@@ -254,7 +254,7 @@ public class ExcelDocumentReader : IDocumentReader
     /// (Excel 5.0-2003) or a bare BIFF2-4 stream (Excel 2.x-4.0) go through the same parser and come out in the same
     /// layout.
     /// </summary>
-    private static RawContent ExtractExcelContent(string filePath, CancellationToken cancellationToken)
+    private static RawContent ExtractExcelContent(string filePath, ExtractOptions? options, CancellationToken cancellationToken)
     {
         var fileInfo = new FileInfo(filePath);
         var container = ContainerSignature.DetectFile(filePath);
@@ -273,7 +273,7 @@ public class ExcelDocumentReader : IDocumentReader
         cancellationToken.ThrowIfCancellationRequested();
         using var doc = UndocDocument.ParseFile(filePath);
 
-        var workbook = RenderWorkbook(doc);
+        var workbook = RenderWorkbook(doc, (options ?? ExtractOptions.Default).RepeatMergedCells);
         var markdown = workbook.Text;
 
         // Extract metadata
@@ -295,6 +295,7 @@ public class ExcelDocumentReader : IDocumentReader
         {
             Text = markdown,
             Tables = workbook.Tables,
+            Blocks = workbook.Blocks,
             Spans = workbook.Spans,
             File = new SourceFileInfo
             {
@@ -315,7 +316,7 @@ public class ExcelDocumentReader : IDocumentReader
         return raw;
     }
 
-    private static RawContent ExtractExcelContentFromBytes(byte[] bytes, string fileName, CancellationToken cancellationToken)
+    private static RawContent ExtractExcelContentFromBytes(byte[] bytes, string fileName, ExtractOptions? options, CancellationToken cancellationToken)
     {
         // Same encryption check as the file path - see ExtractExcelContent.
         var container = ContainerSignature.Detect(bytes);
@@ -330,7 +331,7 @@ public class ExcelDocumentReader : IDocumentReader
         cancellationToken.ThrowIfCancellationRequested();
         using var doc = UndocDocument.ParseBytes(bytes);
 
-        var workbook = RenderWorkbook(doc);
+        var workbook = RenderWorkbook(doc, (options ?? ExtractOptions.Default).RepeatMergedCells);
         var markdown = workbook.Text;
 
         // Extract metadata
@@ -352,6 +353,7 @@ public class ExcelDocumentReader : IDocumentReader
         {
             Text = markdown,
             Tables = workbook.Tables,
+            Blocks = workbook.Blocks,
             Spans = workbook.Spans,
             File = new SourceFileInfo
             {
@@ -413,19 +415,21 @@ public class ExcelDocumentReader : IDocumentReader
     /// followed by its tables (<see cref="TableMarkdown"/>) and text blocks, sheets separated by a rule. Undoc's own
     /// Markdown pads a vertically merged cell twice and shifts the values to its right (undoc #792); its JSON places
     /// every value. The tables come back as <see cref="TableData"/> too, and each sheet's text is a span whose page is
-    /// the sheet's 1-based position.
+    /// the sheet's 1-based position. <paramref name="repeatMergedCells"/> is <see cref="ExtractOptions.RepeatMergedCells"/>.
     /// </summary>
-    internal static (string Text, List<TableData> Tables, List<SourceSpan> Spans) RenderWorkbook(UndocDocument doc)
+    internal static (string Text, List<TableData> Tables, List<TextBlock> Blocks, List<SourceSpan> Spans) RenderWorkbook(
+        UndocDocument doc, bool repeatMergedCells)
     {
         var sections = ParserTableJson.ReadSections(doc.ToJson(compact: true));
         if (sections.Count == 0)
         {
             var fallback = ImageAltText.CleanMarkdown(TextSanitizer.RemoveNullBytes(doc.ToMarkdown(ParserMarkdownOptions.Office()))).Trim();
-            return (fallback, [], []);
+            return (fallback, [], [], []);
         }
 
         var sb = new StringBuilder();
         var tables = new List<TableData>();
+        var blocks = new List<TextBlock>();
         var spans = new List<SourceSpan>();
 
         foreach (var sheet in sections)
@@ -441,18 +445,20 @@ public class ExcelDocumentReader : IDocumentReader
                 if (item is TableData table)
                 {
                     table.Cells = table.Cells.Select(row => row.Select(TextSanitizer.RemoveNullBytes).ToArray()).ToArray();
-                    sb.Append(TableMarkdown.Render(table));
+                    sb.Append(TableMarkdown.Render(table, repeatMergedCells));
                     tables.Add(table);
                 }
                 else
                 {
-                    sb.Append(TextSanitizer.RemoveNullBytes((string)item));
+                    var block = (TextBlock)item;
+                    sb.Append(block.Content);
+                    blocks.Add(block);
                 }
             }
 
             spans.Add(new SourceSpan(start, sb.Length) { Page = sheet.Index + 1 });
         }
 
-        return (sb.ToString(), tables, spans);
+        return (sb.ToString(), tables, blocks, spans);
     }
 }

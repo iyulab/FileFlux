@@ -4,7 +4,8 @@ using System.Text.Json;
 namespace FileFlux.Core.Infrastructure.Readers;
 
 /// <summary>
-/// Reads the tables out of a parser's <c>ToJson</c> output (Unpdf, Undoc, Unhwp) as <see cref="TableData"/>.
+/// Reads the tables out of a parser's <c>ToJson</c> output (Unpdf, Undoc, Unhwp) as <see cref="TableData"/>, and the text
+/// around them as <see cref="TextBlock"/> (<see cref="ParserBlockJson"/>).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -20,7 +21,13 @@ internal static class ParserTableJson
     /// <summary>A table with where the parser found it.</summary>
     internal sealed record Located(TableData Table, int? PageNumber, int? SectionIndex, string? SectionName);
 
-    /// <summary>One Undoc section (an xlsx sheet, for instance) as its ordered content: tables and text blocks.</summary>
+    /// <summary>
+    /// The key in <see cref="TableData.Props"/> for a table's place in the one order it shares with
+    /// <see cref="RawContent.Blocks"/> (<see cref="TextBlock.Order"/>).
+    /// </summary>
+    internal const string BlockOrderKey = "block_order";
+
+    /// <summary>One Undoc section (an xlsx sheet, for instance) as its ordered content: tables and <see cref="TextBlock"/>s.</summary>
     internal sealed record Section(int Index, string? Name, IReadOnlyList<object> Items);
 
     /// <summary>
@@ -28,19 +35,47 @@ internal static class ParserTableJson
     /// section (Undoc/Unhwp <c>sections[]</c>) it sits in. <paramref name="layoutInferred"/> marks tables a parser
     /// inferred from page layout rather than read from document structure (PDF).
     /// </summary>
-    internal static IReadOnlyList<Located> ReadTables(string json, bool layoutInferred)
+    internal static IReadOnlyList<Located> ReadTables(string json, bool layoutInferred) => ReadStructure(json, layoutInferred).Tables;
+
+    /// <summary>
+    /// The tables of <see cref="ReadTables"/> and the text blocks between them: the items of each page or section that
+    /// are not tables and have text. Blocks and tables share one order, so together they give the document back.
+    /// <paramref name="sectionsArePages"/> says a section is a slide or a sheet, whose position is the page number.
+    /// </summary>
+    internal static (IReadOnlyList<Located> Tables, IReadOnlyList<TextBlock> Blocks) ReadStructure(
+        string json, bool layoutInferred, bool sectionsArePages = false)
     {
         using var doc = JsonDocument.Parse(json);
         var found = new List<Located>();
-        Walk(doc.RootElement, page: null, sectionIndex: null, sectionName: null, found, layoutInferred);
+        var blocks = new BlockCollector(sectionsArePages);
+        Walk(doc.RootElement, page: null, sectionIndex: null, sectionName: null, found, layoutInferred, blocks);
         for (var i = 0; i < found.Count; i++)
             found[i].Table.Order = i;
-        return found;
+        return (found, blocks.Blocks);
+    }
+
+    private sealed class BlockCollector(bool sectionsArePages)
+    {
+        private int _order;
+
+        public List<TextBlock> Blocks { get; } = [];
+
+        public int NextOrder() => _order++;
+
+        public void Add(JsonElement item, int? page, int? sectionIndex)
+        {
+            var (kind, body) = ParserBlockJson.Unwrap(item);
+            if (ParserBlockJson.Read(kind, body) is not { } block)
+                return;
+            block.PageNumber = page ?? (sectionsArePages && sectionIndex is { } s ? s + 1 : 0);
+            block.Order = NextOrder();
+            Blocks.Add(block);
+        }
     }
 
     /// <summary>
-    /// Undoc sections with their content in order — a <see cref="TableData"/> for each table, a <see cref="string"/>
-    /// for each text block. Used where FileFlux writes the text itself rather than taking the parser's Markdown.
+    /// Undoc sections with their content in order — a <see cref="TableData"/> for each table, a <see cref="TextBlock"/>
+    /// for each text. Used where FileFlux writes the text itself rather than taking the parser's Markdown.
     /// </summary>
     internal static IReadOnlyList<Section> ReadSections(string json)
     {
@@ -50,6 +85,7 @@ internal static class ParserTableJson
             return sections;
 
         var order = 0;
+        var blockOrder = 0;
         var index = 0;
         foreach (var section in sectionArray.EnumerateArray())
         {
@@ -68,11 +104,17 @@ internal static class ParserTableJson
                         table.PageNumber = index + 1;
                         if (name is not null)
                             table.Props["section_name"] = name;
+                        table.Props[BlockOrderKey] = blockOrder++;
                         items.Add(table);
                     }
-                    else if (BlockText(item) is { Length: > 0 } text)
+                    else
                     {
-                        items.Add(text);
+                        var (kind, body) = ParserBlockJson.Unwrap(item);
+                        if (ParserBlockJson.Read(kind, body) is not { } block)
+                            continue;
+                        block.PageNumber = index + 1;
+                        block.Order = blockOrder++;
+                        items.Add(block);
                     }
                 }
             }
@@ -85,24 +127,27 @@ internal static class ParserTableJson
     }
 
     /// <summary>
-    /// The tables of a parsed document as <see cref="TableData"/>, for a reader whose text comes from the parser's
-    /// Markdown. A failure to produce or read the JSON costs the structured view only, never the text: it is recorded in
-    /// <paramref name="warnings"/> and an empty list is returned.
+    /// The tables and text blocks of a parsed document, for a reader whose text comes from the parser's Markdown. A
+    /// failure to produce or read the JSON costs the structured view only, never the text: it is recorded in
+    /// <paramref name="warnings"/> and empty lists are returned.
     /// </summary>
-    internal static List<TableData> TryReadTables(Func<string> toJson, bool layoutInferred, List<string> warnings)
+    internal static (List<TableData> Tables, List<TextBlock> Blocks) TryReadStructure(
+        Func<string> toJson, bool layoutInferred, bool sectionsArePages, List<string> warnings)
     {
         try
         {
-            return ReadTables(toJson(), layoutInferred).Select(located => located.Table).ToList();
+            var (tables, blocks) = ReadStructure(toJson(), layoutInferred, sectionsArePages);
+            return (tables.Select(located => located.Table).ToList(), blocks.ToList());
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            warnings.Add($"Table structure unavailable: {ex.Message}");
-            return [];
+            warnings.Add($"Table and block structure unavailable: {ex.Message}");
+            return ([], []);
         }
     }
 
-    private static void Walk(JsonElement e, int? page, int? sectionIndex, string? sectionName, List<Located> found, bool layoutInferred)
+    private static void Walk(JsonElement e, int? page, int? sectionIndex, string? sectionName, List<Located> found, bool layoutInferred,
+        BlockCollector blocks, bool isContainer = false)
     {
         switch (e.ValueKind)
         {
@@ -118,6 +163,7 @@ internal static class ParserTableJson
                         table.PageNumber = s + 1;
                     if (sectionName is not null)
                         table.Props["section_name"] = sectionName;
+                    table.Props[BlockOrderKey] = blocks.NextOrder();
                     found.Add(new Located(table, page, sectionIndex, sectionName));
                     return; // nested tables inside cells stay part of their cell text
                 }
@@ -131,7 +177,7 @@ internal static class ParserTableJson
                         {
                             i++;
                             var number = pageElement.TryGetProperty("number", out var num) && num.TryGetInt32(out var parsed) ? parsed : i;
-                            Walk(pageElement, number, sectionIndex, sectionName, found, layoutInferred);
+                            Walk(pageElement, number, sectionIndex, sectionName, found, layoutInferred, blocks, isContainer: true);
                         }
                     }
                     else if (property.NameEquals("sections") && property.Value.ValueKind == JsonValueKind.Array)
@@ -140,13 +186,24 @@ internal static class ParserTableJson
                         foreach (var sectionElement in property.Value.EnumerateArray())
                         {
                             var name = sectionElement.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() : null;
-                            Walk(sectionElement, page, i, name, found, layoutInferred);
+                            Walk(sectionElement, page, i, name, found, layoutInferred, blocks, isContainer: true);
                             i++;
+                        }
+                    }
+                    else if (isContainer && property.Value.ValueKind == JsonValueKind.Array
+                             && (property.NameEquals("content") || property.NameEquals("elements")))
+                    {
+                        // The items of a page or section, in order: each is a table, a text block, or neither.
+                        foreach (var item in property.Value.EnumerateArray())
+                        {
+                            if (!IsTable(ParserBlockJson.Unwrap(item).Body))
+                                blocks.Add(item, page, sectionIndex);
+                            Walk(item, page, sectionIndex, sectionName, found, layoutInferred, blocks);
                         }
                     }
                     else
                     {
-                        Walk(property.Value, page, sectionIndex, sectionName, found, layoutInferred);
+                        Walk(property.Value, page, sectionIndex, sectionName, found, layoutInferred, blocks);
                     }
                 }
 
@@ -154,12 +211,12 @@ internal static class ParserTableJson
 
             case JsonValueKind.Array:
                 foreach (var item in e.EnumerateArray())
-                    Walk(item, page, sectionIndex, sectionName, found, layoutInferred);
+                    Walk(item, page, sectionIndex, sectionName, found, layoutInferred, blocks);
                 break;
         }
     }
 
-    private static bool IsTable(JsonElement e) =>
+    internal static bool IsTable(JsonElement e) =>
         e.ValueKind == JsonValueKind.Object
         && e.TryGetProperty("rows", out var rows)
         && rows.ValueKind == JsonValueKind.Array
@@ -282,12 +339,6 @@ internal static class ParserTableJson
             .Select(block => InlineText(block).Trim())
             .Where(text => text.Length > 0);
         return string.Join("\n", paragraphs);
-    }
-
-    private static string? BlockText(JsonElement block)
-    {
-        var text = InlineText(block).Trim();
-        return text.Length == 0 ? null : text;
     }
 
     private static string InlineText(JsonElement e)

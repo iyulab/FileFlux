@@ -299,9 +299,13 @@ public class PowerPointDocumentReader : IDocumentReader
         // PowerPoint often has headers/sections
         structuralHints["has_headers"] = true;
 
+        var (tables, blocks) = ParserTableJson.TryReadStructure(
+            () => doc.ToJson(compact: true), layoutInferred: false, sectionsArePages: true, warnings);
+
         var raw = new RawContent
         {
-            Tables = ParserTableJson.TryReadTables(() => doc.ToJson(compact: true), layoutInferred: false, warnings),
+            Tables = tables,
+            Blocks = blocks,
             Text = markdown.Trim(),
             File = new SourceFileInfo
             {
@@ -385,9 +389,13 @@ public class PowerPointDocumentReader : IDocumentReader
 
         structuralHints["has_headers"] = true;
 
+        var (tables, blocks) = ParserTableJson.TryReadStructure(
+            () => doc.ToJson(compact: true), layoutInferred: false, sectionsArePages: true, warnings);
+
         var raw = new RawContent
         {
-            Tables = ParserTableJson.TryReadTables(() => doc.ToJson(compact: true), layoutInferred: false, warnings),
+            Tables = tables,
+            Blocks = blocks,
             Text = markdown.Trim(),
             File = new SourceFileInfo
             {

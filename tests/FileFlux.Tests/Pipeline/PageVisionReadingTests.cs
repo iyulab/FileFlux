@@ -112,6 +112,79 @@ public class PageVisionReadingTests
         Assert.Equal(before, drops.Text);
     }
 
+    // A page saved as image strips under a page number: 312 characters of image links, one of text.
+    private static RawContent StripPage(string number, double coverage = 0.59, string extra = "")
+    {
+        var strips = string.Join("\n\n", Enumerable.Range(0, 3).Select(i => $"![](page1_Im{i}.png)")) + "\n\n" + number + extra;
+        var content = new RawContent
+        {
+            Text = strips,
+            Spans = [new SourceSpan(0, strips.Length) { Page = 1 }],
+            Quality = new ExtractionQuality { Pages = [new(1) { Characters = strips.Length, TextOperators = 1, ImageOperators = 3, ImageCoverage = coverage }] },
+            Blocks = [new TextBlock { Content = number, PageNumber = 1 }]
+        };
+        content.Images.Add(new ImageInfo { Id = "page1_Im0", PageNumber = 1 });
+        return content;
+    }
+
+    [Theory]
+    [InlineData("Chart of sales, page 21.", "Chart of sales, page 21.")]
+    [InlineData("Chart of sales.", "21\n\nChart of sales.")]
+    public async Task APageOfPicturesUnderAPageNumber_IsReplaced_AndLosesNothing(string read, string expected)
+    {
+        var content = StripPage("21");
+
+        await Apply(content, new PageReadingOptions { SelectPages = _ => true }, Render([]), read);
+
+        Assert.Equal(PageReadOutcome.Replaced, Assert.Single(content.PageReads).Outcome);
+        Assert.Equal(expected, content.Text.Trim());
+        Assert.True(Assert.Single(content.Images).ReadAsPage);
+        var block = Assert.Single(content.Blocks);
+        Assert.Equal((expected, 1, true), (block.Content, block.PageNumber, block.Props["read_as_page"]));
+    }
+
+    [Fact]
+    public async Task APicturePage_KeepsItsText_WhenItHasMore_OrTheRuleIsOff()
+    {
+        var prose = StripPage("21", extra: " " + new string('a', 60));
+        await Apply(prose, new PageReadingOptions { SelectPages = _ => true }, Render([]), "read");
+        Assert.Equal(PageRead.NativeTextReadable, Assert.Single(prose.PageReads).Reason);
+
+        var logo = StripPage("21", coverage: 0.1);
+        await Apply(logo, new PageReadingOptions { SelectPages = _ => true }, Render([]), "read");
+        Assert.Equal(PageRead.NativeTextReadable, Assert.Single(logo.PageReads).Reason);
+
+        var off = StripPage("21");
+        await Apply(off, new PageReadingOptions { SelectPages = _ => true, PicturePageMinCoverage = 2 }, Render([]), "read");
+        Assert.Equal(PageRead.NativeTextReadable, Assert.Single(off.PageReads).Reason);
+    }
+
+    [Fact]
+    public async Task AReplacedPage_GetsItsBlock_BetweenItsNeighbours_AndLeavesTheListOfPagesWithoutText()
+    {
+        var content = ThreePages();
+        content.Blocks.Add(new TextBlock { Content = Page1, PageNumber = 1, Order = 0 });
+        content.Blocks.Add(new TextBlock { Content = Page3, PageNumber = 3, Order = 1 });
+        content.Hints["extraction_failure_reason"] = "no_text_layer";
+        Assert.Contains(2, content.PagesWithoutText);
+
+        await Apply(content, new PageReadingOptions { SelectPages = q => q.Page == 2 }, Render([]), "Scanned.");
+
+        Assert.Equal([Page1, "Scanned.", Page3], content.Blocks.Select(b => b.Content));
+        Assert.Equal([Page1, "Scanned.", Page3], content.Blocks.OrderBy(b => b.Order).Select(b => b.Content));
+        Assert.DoesNotContain(2, content.PagesWithoutText);
+        Assert.False(content.Hints.ContainsKey("extraction_failure_reason"));
+    }
+
+    [Fact]
+    public async Task TheService_IsToldItIsAPage_AndWhich()
+    {
+        var reader = new FixedReader("read");
+        await PageVisionReading.ApplyAsync(ThreePages(), new PageReadingOptions { SelectPages = q => q.Page == 2 }, Render([]), reader, TestContext.Current.CancellationToken);
+
+        Assert.Equal((ImageToTextPurpose.PageRender, 2), (reader.Options!.Purpose, reader.Options.PageNumber));
+    }
+
     [Fact]
     public async Task AReadablePage_KeepsItsText_AndTheReadIsGuidance()
     {
@@ -218,8 +291,13 @@ public class PageVisionReadingTests
 
         public string ProviderName => "Fixed";
 
+        public ImageToTextOptions? Options { get; private set; }
+
         public Task<ImageToTextResult> ExtractTextAsync(byte[] imageData, ImageToTextOptions? options = null, CancellationToken cancellationToken = default)
-            => Task.FromResult(new ImageToTextResult { ExtractedText = text, ErrorMessage = error });
+        {
+            Options = options;
+            return Task.FromResult(new ImageToTextResult { ExtractedText = text, ErrorMessage = error });
+        }
 
         public Task<ImageToTextResult> ExtractTextAsync(Stream imageStream, ImageToTextOptions? options = null, CancellationToken cancellationToken = default)
             => throw new NotSupportedException();

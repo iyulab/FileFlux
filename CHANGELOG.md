@@ -7,7 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`RawContent.Blocks` is filled: the document's text without Markdown, for the PDF, Word, PowerPoint, Excel and HWP readers.** Each block has its text unescaped (`1. a*b`, not `1\. a\*b`), its kind, heading or list level, page, slide or sheet number, and `Order`; a list marker is in `Props["marker"]`. Tables stay in `Tables`, and their `Props["block_order"]` counts in the same order.
+- **A PDF says which of its pages gave no text.** `RawContent.PagesWithoutText`, the hint `pages_without_text` (`"2,5-7"`) and a warning name the pages that show something but have no text, such as scanned pages among typed ones. Such a document came out as completed with nothing to show for it. Pages read through `PageReading` are taken off the list.
+- **`PageQuality.TextCharacters`, `FillOperators` and `IsBlank`.** `TextCharacters` is the page's text without image references and whitespace; `Characters` counts them, so a page of picture strips had 312. `IsBlank` tells an empty page from text drawn as outlines, which `FillOperators` hints at.
+- **`ExtractOptions.DescribeEmbeddedImages = false`** keeps the pictures inside PDF, Word, PowerPoint and Excel documents away from the registered `IImageToTextService`, for a service registered only for `PageReading`.
+- **`ImageToTextOptions.Purpose` and `PageNumber`** tell the service what it was sent: a page render, a picture in a document, a slide render or a picture file. `ImageExtractionPromptBuilder` asks for a whole transcription of a page render.
+
+### Changed
+- **Breaking: a workbook's text repeats a value merged over several rows on each of those rows.** Only the first row had it, so after chunking the other rows no longer said which group they belong to. A value merged over columns is still written once, and `Tables` is unchanged. **Migration**: `ExtractOptions.RepeatMergedCells = false` for the text as before.
+- **`PageReading` replaces a page that is almost only pictures.** A page with a page number over image strips counted as readable and kept its strips. It is now replaced when pictures cover at least `PicturePageMinCoverage` (0.5) of it and it has at most `PicturePageMaxCharacters` (50) of its own; text the read left out stays in front of the read. Its pictures are marked `ReadAsPage`.
+
 ### Fixed
+- **A scan that `PageReading` read no longer reports `extraction_failure_reason = no_text_layer`** with a warning that it needs OCR.
+- **Image references no longer lower `PageRead.NativeCoverage`.** Their file names counted as words of the page, so a read that kept all its text could be refused.
 - **A JPEG 2000 image is named as one.** Images a PDF stores with `JPXDecode` came out as `application/octet-stream`. They are now `image/jp2` (a JP2-family file, or the `.jp2` / `.jpx` extension) or `image/j2c` (a bare codestream, or `.j2k` / `.j2c`). The bytes are still passed through unconverted.
 - **Extracted images in formats other than PNG, JPEG, GIF, BMP and WebP are no longer dropped.** SVG, TIFF, EMF, WMF, JPEG XR and JPEG 2000 images counted as 0x0 pixels, so the default `MinImageDimension` (`--min-image-dimension`, 100) removed them as small. The dimension filter now applies only where the size can be read; `MinImageSize` still applies to all.
 - **An extracted image file has the extension of its own format.** With the dimension filter off, those images were written as `.png`. One of an unidentified format is written as `.bin`.

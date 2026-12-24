@@ -1,8 +1,9 @@
 namespace FileFlux.Core;
 
 /// <summary>
-/// Text block with position and style information.
-/// Represents a unit of text extracted from document before markdown conversion.
+/// A unit of a document's text as the document has it, before Markdown (<see cref="RawContent.Blocks"/>).
+/// The readers fill <see cref="Content"/>, <see cref="Type"/>, <see cref="PageNumber"/>, <see cref="Order"/> and the heading
+/// and list members; <see cref="Location"/> and <see cref="Style"/> are not filled.
 /// </summary>
 public class TextBlock
 {
@@ -17,7 +18,7 @@ public class TextBlock
     public BlockType Type { get; set; } = BlockType.Paragraph;
 
     /// <summary>
-    /// Page number where block appears (1-based).
+    /// 1-based number of the PDF page, slide or sheet the block is on; 0 for a format without pages (Word, HWP).
     /// </summary>
     public int PageNumber { get; set; }
 
@@ -32,7 +33,7 @@ public class TextBlock
     public TextStyle? Style { get; set; }
 
     /// <summary>
-    /// Order in document (for sorting).
+    /// Position in the document, counted together with the tables (their <c>Props["block_order"]</c>).
     /// </summary>
     public int Order { get; set; }
 
@@ -52,7 +53,8 @@ public class TextBlock
     public bool? IsOrderedList { get; set; }
 
     /// <summary>
-    /// Additional properties.
+    /// Additional properties: <c>marker</c>, the marker of a list item or numbered heading (<c>"1."</c>); <c>label</c>, the
+    /// label of a note; <c>read_as_page</c>, true for the read of a rendered page.
     /// </summary>
     public Dictionary<string, object> Props { get; set; } = [];
 

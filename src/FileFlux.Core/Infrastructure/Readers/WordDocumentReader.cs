@@ -292,9 +292,13 @@ public partial class WordDocumentReader : IDocumentReader
         if (hasLists) structuralHints["has_lists"] = true;
         if (hasLinks) structuralHints["has_links"] = true;
 
+        var (tables, blocks) = ParserTableJson.TryReadStructure(
+            () => doc.ToJson(compact: true), layoutInferred: false, sectionsArePages: false, warnings);
+
         var raw = new RawContent
         {
-            Tables = ParserTableJson.TryReadTables(() => doc.ToJson(compact: true), layoutInferred: false, warnings),
+            Tables = tables,
+            Blocks = blocks,
             Text = markdown.Trim(),
             File = new SourceFileInfo
             {
@@ -384,9 +388,13 @@ public partial class WordDocumentReader : IDocumentReader
         if (hasLists) structuralHints["has_lists"] = true;
         if (hasLinks) structuralHints["has_links"] = true;
 
+        var (tables, blocks) = ParserTableJson.TryReadStructure(
+            () => doc.ToJson(compact: true), layoutInferred: false, sectionsArePages: false, warnings);
+
         var raw = new RawContent
         {
-            Tables = ParserTableJson.TryReadTables(() => doc.ToJson(compact: true), layoutInferred: false, warnings),
+            Tables = tables,
+            Blocks = blocks,
             Text = markdown.Trim(),
             File = new SourceFileInfo
             {

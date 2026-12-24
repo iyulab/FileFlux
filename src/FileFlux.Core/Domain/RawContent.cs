@@ -40,8 +40,21 @@ public class RawContent
     public IReadOnlyList<SourceSpan> Spans { get; set; } = [];
 
     /// <summary>
-    /// Structured text blocks with position and style info.
+    /// The document's text as a list of blocks — paragraphs, headings, list items, code, notes — as the document has it:
+    /// no Markdown escapes, and a list item's marker (<c>1.</c>, <c>•</c>) in <c>Props["marker"]</c> instead of the text.
+    /// Filled by the PDF, Word, PowerPoint, Excel and HWP readers; empty for the others.
     /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Tables are not blocks: they are in <see cref="Tables"/>, and <see cref="TextBlock.Order"/> and a table's
+    /// <c>Props["block_order"]</c> count in one order, so the two together give the document back. Running headers and
+    /// footers a parser reports apart from the body are not included.
+    /// </para>
+    /// <para>
+    /// The blocks are the parser's structure, not a split of <see cref="Text"/>: descriptions appended to the text have no
+    /// block. A page replaced by a read (<see cref="ExtractOptions.PageReading"/>) has one block with the read.
+    /// </para>
+    /// </remarks>
     public List<TextBlock> Blocks { get; set; } = [];
 
     /// <summary>
@@ -117,6 +130,24 @@ public class RawContent
     public bool HasBlocks => Blocks.Count > 0;
 
     /// <summary>
+    /// The 1-based numbers of the PDF pages that show something but gave no text — a scan, a picture, text drawn as
+    /// shapes or lost in decoding — and were not replaced by a read (<see cref="ExtractOptions.PageReading"/>).
+    /// <see cref="Text"/> does not cover them. A page with a few characters over a picture is not listed: compare
+    /// <see cref="PageQuality.TextCharacters"/> with <see cref="PageQuality.ImageCoverage"/>.
+    /// </summary>
+    public IReadOnlyList<int> PagesWithoutText
+    {
+        get
+        {
+            var read = PageReads.Where(r => r.Outcome == PageReadOutcome.Replaced).Select(r => r.Page).ToHashSet();
+            return Quality.Pages
+                .Where(q => q.TextCharacters == 0 && !q.IsBlank && !read.Contains(q.Page))
+                .Select(q => q.Page)
+                .ToList();
+        }
+    }
+
+    /// <summary>
     /// Whether content has tables.
     /// </summary>
     public bool HasTables => Tables.Count > 0;
@@ -187,8 +218,17 @@ public sealed class ExtractionQuality
 /// <param name="Page">1-based page number, the numbering of <see cref="RawContent.Spans"/>.</param>
 public sealed record PageQuality(int Page)
 {
-    /// <summary>Length of this page's text in <see cref="RawContent.Text"/> (its span); 0 when the page produced no text.</summary>
+    /// <summary>
+    /// Length of this page's span in <see cref="RawContent.Text"/>, Markdown and image references included; 0 when the page
+    /// produced none. For how much text the page has, use <see cref="TextCharacters"/>.
+    /// </summary>
     public int Characters { get; init; }
+
+    /// <summary>
+    /// The page's characters other than whitespace, image references (<c>![](…)</c>) left out. 0 for a scan whose span is
+    /// only the reference to its picture.
+    /// </summary>
+    public int TextCharacters { get; init; }
 
     /// <summary>U+FFFD replacement characters in this page's text — decode failures that survived as glyphs.</summary>
     public int ReplacementCharacters { get; init; }
@@ -204,6 +244,12 @@ public sealed record PageQuality(int Page)
     /// <see cref="TextOperators"/> and <see cref="ImageOperators"/>.
     /// </summary>
     public int FormOperators { get; init; }
+
+    /// <summary>
+    /// Path-filling operators on the page. Many, with no text operator, can be text drawn as filled outlines. Lines that
+    /// are only stroked are not counted.
+    /// </summary>
+    public int FillOperators { get; init; }
 
     /// <summary>The parser dropped this page's OCR text layer because it could not be read.</summary>
     public bool OcrLayerSuppressed { get; init; }
@@ -246,6 +292,13 @@ public sealed record PageQuality(int Page)
 
     /// <summary>The page has a text layer the parser could read: text operators, and no suppressed OCR layer.</summary>
     public bool HasTextLayer => TextOperators > 0 && !OcrLayerSuppressed;
+
+    /// <summary>
+    /// Nothing on the page is known to show: no text, picture or filled shape, and nothing the parser had to leave out.
+    /// Rendering such a page yields an empty sheet, or one with stroked lines alone (see <see cref="FillOperators"/>).
+    /// </summary>
+    public bool IsBlank => TextCharacters == 0 && ImageOperators == 0 && FillOperators == 0
+                           && SuppressedTextRuns == 0 && UndecodableContentStreams == 0 && !OcrLayerSuppressed;
 }
 
 /// <summary>
