@@ -422,7 +422,7 @@ public class MarkdownConverter : IMarkdownConverter
     {
         // 이미 Markdown 리스트인 경우
         if (Regex.IsMatch(trimmedLine, @"^[-*+]\s+.+") ||
-            Regex.IsMatch(trimmedLine, @"^\d+\.\s+.+"))
+            Regex.IsMatch(trimmedLine, @"^\d+[.)]\s+.+"))
         {
             return originalLine;
         }
@@ -437,8 +437,8 @@ public class MarkdownConverter : IMarkdownConverter
         }
 
         // 숫자/문자 + 괄호 패턴 (1), (1), a), (a), ii), [1]). A marker is a short number, one letter or a short roman numeral:
-        // "Dr.", "U.S.", "e.g.", "No.", "v1.2", "3.14" and "2024.csv" are text, so a "." never closes a marker here (digits + "." + space
-        // is already Markdown, above). A "]" that opens "(", "[" or ":" closes a link, a reference or a definition, not a marker.
+        // "Dr.", "U.S.", "e.g.", "No.", "v1.2", "3.14" and "2024.csv" are text, so a "." never closes a marker here (digits + "." or ")" +
+        // space is already Markdown, above). A "]" that opens "(", "[" or ":" closes a link, a reference or a definition, not a marker.
         var numberedMatch = Regex.Match(trimmedLine, @"^\(?(\d{1,3}|[A-Za-z]|[ivxlc]{2,4}|[IVXLC]{2,4})\)\s*(.+)$");
         if (!numberedMatch.Success)
         {
@@ -446,17 +446,10 @@ public class MarkdownConverter : IMarkdownConverter
         }
         if (numberedMatch.Success)
         {
+            // The marker is the document's own text: a statute's "(C)" is what other sentences refer to, and an outline that
+            // goes "1.", "1)", "(1)" says its level with it. Markdown has no such marker, so the item is a bullet that keeps it.
             var indent = originalLine.Length - originalLine.TrimStart().Length;
-            var prefix = new string(' ', indent);
-            var num = numberedMatch.Groups[1].Value;
-
-            // 숫자인 경우 번호 매기기 리스트
-            if (int.TryParse(num, out _))
-            {
-                return prefix + num + ". " + numberedMatch.Groups[2].Value;
-            }
-            // 문자인 경우 글머리 기호 리스트
-            return prefix + "- " + numberedMatch.Groups[2].Value;
+            return new string(' ', indent) + "- " + trimmedLine;
         }
 
         return null;

@@ -222,9 +222,9 @@ public class MarkdownConverterTests
     }
 
     [Theory]
-    [InlineData("1) First item", "1. First item")]
-    [InlineData("a) Alpha item", "- Alpha item")]
-    [InlineData("(1) Parenthesized", "1. Parenthesized")]
+    [InlineData("1) First item", "1) First item")]
+    [InlineData("a) Alpha item", "- a) Alpha item")]
+    [InlineData("(1) Parenthesized", "- (1) Parenthesized")]
     public async Task ConvertAsync_AlternativeListFormats_Converts(string input, string expected)
     {
         // Arrange
@@ -281,10 +281,10 @@ public class MarkdownConverterTests
     }
 
     [Theory]
-    [InlineData("[1] First reference", "1. First reference")]
-    [InlineData("12) Twelfth item", "12. Twelfth item")]
-    [InlineData("ii) Second roman item", "- Second roman item")]
-    [InlineData("(b) Second lettered item", "- Second lettered item")]
+    [InlineData("[1] First reference", "- [1] First reference")]
+    [InlineData("12) Twelfth item", "12) Twelfth item")]
+    [InlineData("ii) Second roman item", "- ii) Second roman item")]
+    [InlineData("(b) Second lettered item", "- (b) Second lettered item")]
     public async Task ConvertAsync_ShortMarkersStillConvert(string input, string expected)
     {
         // Arrange

@@ -17,7 +17,7 @@ public partial class MarkdownNormalizer : IMarkdownNormalizer
     [GeneratedRegex(@"^(#{1,6})\s*$")]
     private static partial Regex EmptyHeadingPattern();
 
-    [GeneratedRegex(@"^(\s*)([-*+]|\d+\.)\s+(.*)$")]
+    [GeneratedRegex(@"^(\s*)([-*+]|\d+[.)])\s+(.*)$")]
     private static partial Regex ListItemPattern();
 
     [GeneratedRegex(@"^\s*\|.*\|\s*$")]

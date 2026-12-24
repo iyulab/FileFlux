@@ -614,17 +614,17 @@ public sealed partial class DocumentRefiner : IDocumentRefiner
     private static IEnumerable<StructuredElement> ExtractLists(string text)
     {
         // Match ordered and unordered lists (3+ consecutive items)
-        var listPattern = @"(?:^[ \t]*(?:[-*+]|\d+\.)[ \t]+.+\n){3,}";
+        var listPattern = @"(?:^[ \t]*(?:[-*+]|\d+[.)])[ \t]+.+\n){3,}";
         var matches = Regex.Matches(text, listPattern, RegexOptions.Multiline);
 
         foreach (Match match in matches)
         {
             var listText = match.Value.Trim();
             var items = listText.Split('\n', StringSplitOptions.RemoveEmptyEntries)
-                .Select(line => Regex.Replace(line.Trim(), @"^(?:[-*+]|\d+\.)\s*", ""))
+                .Select(line => Regex.Replace(line.Trim(), @"^(?:[-*+]|\d+[.)])\s*", ""))
                 .ToList();
 
-            var isOrdered = Regex.IsMatch(listText, @"^\s*\d+\.");
+            var isOrdered = Regex.IsMatch(listText, @"^\s*\d+[.)]");
 
             yield return new StructuredElement
             {

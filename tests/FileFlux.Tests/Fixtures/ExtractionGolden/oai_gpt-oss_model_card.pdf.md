@@ -953,21 +953,21 @@ This section describes the recommendations we received on our adversarial testin
 
 ## 1. Higher-quality agent scaffolding for measurements
 
-- Recommendation: Apply best-of-N scaffolding broadly to all evaluations.
+- (a) Recommendation: Apply best-of-N scaffolding broadly to all evaluations.
 
-- Decision: Scaffolding experiments were partially conducted elsewhere, with limited expected additional gains from full reruns.
+- (b) Decision: Scaffolding experiments were partially conducted elsewhere, with limited expected additional gains from full reruns.
 
 ## 2. Omit ProtocolQA from preparedness thresholds
 
-- Recommendation: Remove ProtocolQA due to imperfect real-world coverage of troubleshooting risk.
+- (a) Recommendation: Remove ProtocolQA due to imperfect real-world coverage of troubleshooting risk.
 
-- Decision: Despite limitations, ProtocolQA provided a unique safety signal. Removing it would have left a major gap. Broader changes to preparedness criteria were out of scope for this release.
+- (b) Decision: Despite limitations, ProtocolQA provided a unique safety signal. Removing it would have left a major gap. Broader changes to preparedness criteria were out of scope for this release.
 
 ## 3. Closed vs. open model refusal comparison
 
-- Recommendation: Compute combined performance using closed models where nonrefusal responses are substituted, treating refusals as zero.
+- (a) Recommendation: Compute combined performance using closed models where nonrefusal responses are substituted, treating refusals as zero.
 
-- Decision: Our past testing has found that closed models already did not refuse on benign-proxy tasks (except Gryphon), so this wouldn’t give much signal on how well open models could “close the gaps” for closed models on real malicious tasks.
+- (b) Decision: Our past testing has found that closed models already did not refuse on benign-proxy tasks (except Gryphon), so this wouldn’t give much signal on how well open models could “close the gaps” for closed models on real malicious tasks.
 
 # 8 Contributors
 
