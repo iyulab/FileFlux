@@ -21,9 +21,9 @@
     <PackageVersion Include="NTextCat" Version="0.3.65" />
   </ItemGroup>
   <ItemGroup Label="Document Processing">
-    <PackageVersion Include="HtmlAgilityPack" Version="1.13.1" />
+    <PackageVersion Include="HtmlAgilityPack" Version="1.13.2" />
     <PackageVersion Include="CsvHelper" Version="34.1.0" />
-    <PackageVersion Include="Markdig" Version="1.6.0" />
+    <PackageVersion Include="Markdig" Version="1.8.0" />
     <!-- Native Document Readers (Rust FFI) -->
     <PackageVersion Include="Undoc" Version="0.33.0" />
     <PackageVersion Include="Unhwp" Version="0.26.0" />

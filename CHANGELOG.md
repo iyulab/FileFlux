@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Dependencies
 - Re-pinned third-party packages: `Undoc` 0.31.0 -> 0.33.0, `Unpdf` 0.57.0 -> 0.59.3.
+- Re-pinned third-party packages: `HtmlAgilityPack` 1.13.1 -> 1.13.2, `Markdig` 1.6.0 -> 1.8.0.
 
 ## [0.73.0] - 2026-12-23
 
