@@ -392,3 +392,6 @@ test-output/
 
 # IDE language server cache
 *.lscache
+
+# Downloaded benchmark data
+benchmarks/data/
