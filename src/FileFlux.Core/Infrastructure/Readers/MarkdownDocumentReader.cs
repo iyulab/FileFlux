@@ -1,8 +1,14 @@
 using FileFlux.Core;
 using Markdig;
+using Markdig.Extensions.Abbreviations;
 using Markdig.Extensions.DefinitionLists;
+using Markdig.Extensions.Footnotes;
 using Markdig.Extensions.GenericAttributes;
+using Markdig.Extensions.ListExtras;
+using Markdig.Extensions.Mathematics;
 using Markdig.Extensions.Tables;
+using Markdig.Extensions.TaskLists;
+using Markdig.Helpers;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 using Markdig.Renderers;
@@ -159,10 +165,10 @@ public class MarkdownDocumentReader : IDocumentReader
     }
 
     /// <summary>
-    /// The Markdig pipeline: every advanced extension (tables included) except generic attributes. That extension reads a
-    /// <c>{...}</c> in a heading line as an attribute list and takes it out of the text - the reader uses no attributes, and an API
-    /// document's headings carry braces in inline code (<c>### Options `{...}`</c>, <c>### GET /messages/{id}</c>), which came out
-    /// as «Options `».
+    /// The Markdig pipeline: every advanced extension (tables included) except the ones that take text out of the document.
+    /// Generic attributes read a <c>{...}</c> in a heading line as an attribute list, and an API document's headings carry braces
+    /// (<c>### GET /messages/{id}</c>). List extras read <c>P. falciparum</c> and <c>A. Smith</c> as items of an alphabetic list, so
+    /// they came out as «16. falciparum» and «1. Smith». Abbreviations replace the word they define wherever it stands.
     /// </summary>
     private static readonly MarkdownPipeline Pipeline = CreatePipeline();
 
@@ -170,6 +176,8 @@ public class MarkdownDocumentReader : IDocumentReader
     {
         var builder = new MarkdownPipelineBuilder().UseAdvancedExtensions();
         builder.Extensions.TryRemove<GenericAttributesExtension>();
+        builder.Extensions.TryRemove<ListExtraExtension>();
+        builder.Extensions.TryRemove<AbbreviationExtension>();
         return builder.Build();
     }
 
@@ -254,6 +262,10 @@ public class MarkdownDocumentReader : IDocumentReader
 
             case DefinitionList definitions:
                 ExtractDefinitionList(definitions, content);
+                break;
+
+            case FootnoteGroup footnotes:
+                ExtractFootnotes(footnotes, content);
                 break;
 
             default:
@@ -474,6 +486,21 @@ public class MarkdownDocumentReader : IDocumentReader
         }
     }
 
+    /// <summary>The notes under their own labels (<c>[^1]: text</c>), so the reference in the text says which one it means.</summary>
+    private static void ExtractFootnotes(FootnoteGroup footnotes, StringBuilder content)
+    {
+        foreach (var footnote in footnotes.OfType<Footnote>())
+        {
+            var rendered = new StringBuilder();
+            foreach (var block in footnote)
+            {
+                ExtractBlock(block, rendered, "");
+            }
+
+            content.AppendLine(CultureInfo.InvariantCulture, $"[{footnote.Label}]: {rendered.ToString().Trim()}");
+        }
+    }
+
     private static void ExtractQuoteBlock(QuoteBlock quote, StringBuilder content)
     {
         foreach (var block in quote)
@@ -566,6 +593,32 @@ public class MarkdownDocumentReader : IDocumentReader
 
     private static readonly Regex HtmlBreakTag = new(@"^<br\s*/?>$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
+    // The parser trims a formula's content; the spaces inside its delimiters are still in the text it points into
+    private static string WithOuterSpaces(StringSlice content)
+    {
+        var (start, end) = (content.Start, content.End);
+        while (start > 0 && content.Text[start - 1] is ' ' or '\n') start--;
+        while (end + 1 < content.Text.Length && content.Text[end + 1] is ' ' or '\n') end++;
+        return content.Text[start..(end + 1)];
+    }
+
+    private static readonly Regex HtmlTagName = new(@"^</?([A-Za-z][A-Za-z0-9-]*)", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
+    // The elements of HTML, the retired ones included, and the outer ones of the SVG and MathML it embeds
+    private static readonly HashSet<string> HtmlElements = new(
+        ("a abbr acronym address applet area article aside audio b base basefont bdi bdo big blink blockquote body br button canvas caption " +
+         "center cite code col colgroup data datalist dd del details dfn dialog dir div dl dt em embed fieldset figcaption figure font " +
+         "footer form frame frameset h1 h2 h3 h4 h5 h6 head header hgroup hr html i iframe img input ins kbd label legend li link main " +
+         "map mark marquee menu meta meter nav nobr noframes noscript object ol optgroup option output p param picture pre progress q " +
+         "rp rt ruby s samp script search section select slot small source span strike strong style sub summary sup svg table tbody td " +
+         "template textarea tfoot th thead time title tr track tt u ul var video wbr " +
+         "circle defs ellipse g line path polygon polyline rect stop symbol text tspan use math mi mn mo mrow msub msup mfrac msqrt")
+        .Split(' '), StringComparer.OrdinalIgnoreCase);
+
+    // A comment, a declaration and a processing instruction have no element name and are markup
+    private static bool IsHtmlMarkup(string tag)
+        => HtmlTagName.Match(tag) is not { Success: true } name || HtmlElements.Contains(name.Groups[1].Value);
+
     private static void ExtractInlinesRecursive(ContainerInline container, StringBuilder text, string htmlBreak)
     {
         foreach (var inline in container)
@@ -583,13 +636,16 @@ public class MarkdownDocumentReader : IDocumentReader
 
                 case HtmlInline html:
                     // Inline HTML tags are markup, not words - but <br> is a line break: without it the words around it fuse.
+                    // What HTML does not know is a word in angle brackets (a placeholder, a generic type): List<T>, <file-name>.
                     if (HtmlBreakTag.IsMatch(html.Tag)) text.Append(htmlBreak);
+                    else if (!IsHtmlMarkup(html.Tag)) text.Append(html.Tag);
                     break;
 
                 case EmphasisInline emphasis:
                     var emphasisText = new StringBuilder();
                     ExtractInlinesRecursive(emphasis, emphasisText, htmlBreak);
-                    var marker = emphasis.DelimiterChar == '*' ? "**" : "__";
+                    // The delimiters as written: with "__" for any other than "*", «3~5 items, 4~6 items» became «3__5 items, 4__6 items»
+                    var marker = new string(emphasis.DelimiterChar, emphasis.DelimiterCount);
                     text.Append(CultureInfo.InvariantCulture, $"{marker}{emphasisText}{marker}");
                     break;
 
@@ -619,16 +675,30 @@ public class MarkdownDocumentReader : IDocumentReader
                     text.Append(CultureInfo.InvariantCulture, $"`{code.Content}`");
                     break;
 
-                case ContainerInline containerInline:
-                    ExtractInlinesRecursive(containerInline, text, htmlBreak);
+                case MathInline math:
+                    // A formula, or the text between two amounts («$ 5 now and $ 7 later»): both are the document's words
+                    var dollars = new string(math.Delimiter, math.DelimiterCount);
+                    text.Append(CultureInfo.InvariantCulture, $"{dollars}{WithOuterSpaces(math.Content)}{dollars}");
                     break;
 
-                default:
-                    // 기타 인라인 요소들
-                    if (inline is ContainerInline otherContainer)
-                    {
-                        ExtractInlinesRecursive(otherContainer, text, htmlBreak);
-                    }
+                case AutolinkInline autolink:
+                    text.Append(autolink.Url);
+                    break;
+
+                case HtmlEntityInline entity:
+                    text.Append(entity.Transcoded);
+                    break;
+
+                case TaskList task:
+                    text.Append(task.Checked ? "[x]" : "[ ]");
+                    break;
+
+                case FootnoteLink { IsBackLink: false } footnote:
+                    text.Append(CultureInfo.InvariantCulture, $"[{footnote.Footnote.Label}]");
+                    break;
+
+                case ContainerInline containerInline:
+                    ExtractInlinesRecursive(containerInline, text, htmlBreak);
                     break;
             }
         }
