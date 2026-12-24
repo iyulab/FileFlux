@@ -16,7 +16,7 @@ FileFlux is a .NET library that transforms various document formats into optimiz
 - **5-Stage Stateful Pipeline**: Extract → Rule-Refine → LLM-Refine → Chunk → Enrich
 - **Native Document Readers**: Rust FFI-based readers (Unpdf, Undoc, Unhwp). The native binaries ship inside the parser NuGet packages, pinned per FileFlux release; nothing is downloaded at run time
 - **Multiple Document Formats**: PDF, DOCX, XLSX, PPTX, HWP, HWPX, Markdown, HTML, TXT, JSON, CSV
-- **Chunking Strategies**: Auto, Sentence, Paragraph, Token, Hierarchical, Semantic (`ChunkingStrategies` — see [Chunking Strategies](#chunking-strategies))
+- **Chunking Strategies**: Auto, Sentence, Paragraph, Token, Hierarchical, Semantic (`ChunkingStrategies` — see [Chunking Strategies](#chunking-strategies)); no chunk is over `MaxChunkSize` tokens, a single long table row aside
 - **Interface-Driven AI**: Define AI service interfaces, implement with your preferred provider
 - **Document Graph**: Inter-chunk relationship tracking with sequential, hierarchical, and semantic edges
 - **Structural Metadata**: HeadingPath, page numbers, ContextDependency scores for enhanced RAG
@@ -482,7 +482,8 @@ To compare strategies, run `ProcessAsync` once per `ChunkingOptions.Strategy` (a
 
 - [**Tutorial**](docs/TUTORIAL.md) - Detailed usage guide and examples
 - [**Architecture**](docs/ARCHITECTURE.md) - System design and pipeline documentation
-- [**Quality Benchmarks**](docs/QUALITY-BENCHMARKS.md) - The public benchmarks that measure conversion quality, and the formats none covers
+- [**Quality Benchmarks**](docs/QUALITY-BENCHMARKS.md) - Results on public benchmarks for PDF conversion and chunking, and the formats none covers
+- [**Benchmarks**](benchmarks/README.md) - The programs, including a chunking comparison on your own documents
 - [**Changelog**](CHANGELOG.md) - Version history and release notes
 
 ## Project Structure

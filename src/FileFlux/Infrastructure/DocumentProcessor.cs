@@ -658,7 +658,8 @@ public sealed partial class FluxDocumentProcessor
             };
 
             // Execute chunking via FluxCurator
-            var fcChunks = await chunker.ChunkAsync(parsed.Text, fcOptions, cancellationToken).ConfigureAwait(false);
+            var fcChunks = await ChunkSizing.FinishAsync(
+                await chunker.ChunkAsync(parsed.Text, fcOptions, cancellationToken).ConfigureAwait(false), parsed.Text, fcOptions, cancellationToken).ConfigureAwait(false);
 
             // Convert to FileFlux chunks
             var parsedId = Guid.NewGuid();

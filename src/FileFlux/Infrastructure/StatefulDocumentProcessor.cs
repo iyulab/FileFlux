@@ -582,7 +582,8 @@ public sealed partial class StatefulDocumentProcessor : IDocumentProcessor
             var fcOptions = ToFluxCuratorOptions(options);
             var chunker = CreateChunkerFor(options.Strategy, refined.Text, fcOptions);
 
-            var fcChunks = await chunker.ChunkAsync(refined.Text, fcOptions, cancellationToken).ConfigureAwait(false);
+            var fcChunks = await ChunkSizing.FinishAsync(
+                await chunker.ChunkAsync(refined.Text, fcOptions, cancellationToken).ConfigureAwait(false), refined.Text, fcOptions, cancellationToken).ConfigureAwait(false);
 
             // Convert to FileFlux DocumentChunks from FluxCurator DocumentChunks.
             // Lift the heading level before the structural marker is stripped (no info loss),
@@ -649,7 +650,8 @@ public sealed partial class StatefulDocumentProcessor : IDocumentProcessor
         var chunker = CreateChunkerFor(options.Strategy, refined.Text, fcOptions);
 
         // Use ChunkAsync and yield results (IChunker doesn't have streaming)
-        var fcChunks = await chunker.ChunkAsync(refined.Text, fcOptions, cancellationToken).ConfigureAwait(false);
+        var fcChunks = await ChunkSizing.FinishAsync(
+                await chunker.ChunkAsync(refined.Text, fcOptions, cancellationToken).ConfigureAwait(false), refined.Text, fcOptions, cancellationToken).ConfigureAwait(false);
         var chunks = new List<FileFlux.Core.DocumentChunk>();
         var idx = 0;
         var flatSections = SectionPathCalculator.Flatten(refined.Sections);

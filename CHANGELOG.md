@@ -5,6 +5,17 @@ All notable changes to FileFlux will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **`benchmarks/ChunkingBench.cs` compares chunking strategies and sizes on your own documents and questions**: how often the answer is in what a search returns. `docs/QUALITY-BENCHMARKS.md` has the first results, and those of olmOCR-Bench next to the PDF reader alone.
+
+### Fixed
+- **Breaking (observed output): no strategy returns chunks over `MaxChunkSize`.** `ChunkingOptions.EnableChunkBalancing` was accepted and never read, so a text with few sentence ends came out in chunks up to twenty times the maximum, which an embedding model cuts off. They are split now, and there are more chunks. `EnableChunkBalancing = false` keeps the strategy's own chunks. A row of a table is still never cut.
+- **Breaking (observed output): Markdown notation the parser reads in its own way no longer changes the text.** `P. falciparum` came out as `16. falciparum` and `A. Smith` as `1. Smith`; `3~5 won, 4~6 won` as `3__5 won, 4__6 won`; an inline formula (`$E = mc^2$`), the text between two amounts written `$ 5`, a word defined as an abbreviation, `<file-name>` and the `<string>` of `List<string>` were dropped, and so were the address of `<https://…>`, `&amp;`, the state of a task (`[x]`) and the label of a footnote. All are written as the document has them. `*slanted*` stays `*slanted*` instead of becoming bold.
+- **A chunk that held only FileFlux's own markers is gone.** A document that begins or ends with a table gave an empty chunk beside it.
+- **Breaking (observed output): a list marker in parentheses or brackets keeps its text.** `(C) For purposes…` became `- For purposes…`, so the paragraph a statute or a contract refers to had lost its name; it is `- (C) For purposes…`. `(1)` and `[1]` are kept the same way instead of becoming `1.`, and `1)` stays `1)`. Code that matched `1.` for those has to accept the marker as written.
+
 ## [0.75.0] - 2026-12-24
 
 ### Added

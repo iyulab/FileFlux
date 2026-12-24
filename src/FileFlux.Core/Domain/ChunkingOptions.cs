@@ -55,9 +55,9 @@ public class ChunkingOptions
     public string? LanguageCode { get; set; } = "auto";
 
     /// <summary>
-    /// Enable automatic post-processing to balance chunk sizes (default: true)
-    /// When enabled, undersized chunks are merged and oversized chunks are split.
-    /// This helps achieve consistent chunk sizes for better RAG retrieval quality.
+    /// Hold every chunk to <see cref="MaxChunkSize"/> (default: true). A strategy cuts where a sentence, a paragraph or a section
+    /// ends; a chunk still over the maximum - a list, a log, text without sentence ends - is split again. False keeps the
+    /// strategy's own chunks. A table row is never cut, so a chunk of one very long row can be larger.
     /// </summary>
     public bool EnableChunkBalancing { get; set; } = true;
 
