@@ -5,7 +5,7 @@ All notable changes to FileFlux will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.75.0] - 2026-12-24
 
 ### Added
 - **`PageQuality.StrokeOperators` counts the drawn lines of a PDF page**, next to `FillOperators`, so a line chart, a circuit or a flow diagram can be picked for `PageRendering` or `PageReading`. The rules of a table are lines too.
