@@ -73,7 +73,7 @@ public class ImageInfo
 
     /// <summary>
     /// Set when the image is a rendering of a whole page or slide rather than a picture the document embeds
-    /// (<see cref="ExtractOptions.SlideRendering"/>): its size and what the renderer could not paint. Null for embedded images.
+    /// (<see cref="ExtractOptions.SlideRendering"/>, <see cref="ExtractOptions.PageRendering"/>): its size and what the renderer could not paint. Null for embedded images.
     /// </summary>
     public RenderedPage? RenderedPage { get; set; }
 

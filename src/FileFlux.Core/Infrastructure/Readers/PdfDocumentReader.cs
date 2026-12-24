@@ -568,6 +568,7 @@ public partial class PdfDocumentReader : IDocumentReader
         // images (BI/ID/EI content-stream operators, no resource-dictionary entry) and scanned
         // full-page rasterizations are out of scope — GetResourceIds() does not surface either.
         var extractedImages = ExtractEmbeddedImages(doc, warnings);
+        PageRenderer.Render(doc, pageQuality, options, extractedImages, warnings, structuralHints, cancellationToken);
         if (extractedImages.Count > 0)
         {
             structuralHints["has_images"] = true;

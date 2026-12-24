@@ -38,6 +38,9 @@ public static class ImageExtractionPromptBuilder
         if (options.Purpose is ImageToTextPurpose.PageRender)
             prompt += "CONTEXT: The image is a whole page of a document. Transcribe all of its text in reading order; do not summarize or leave out parts.\n\n";
 
+        if (options.Purpose is ImageToTextPurpose.PageDrawing)
+            prompt += "CONTEXT: The image is a whole page of a document whose text is already extracted. Describe its charts, diagrams and drawn tables with their labels and values; do not repeat the running text.\n\n";
+
         prompt += "SUCCESS CRITERIA:\n";
         prompt += "1. If readable text exists (OCR): Extract all visible text content\n";
         prompt += "2. If no readable text: Describe the visual content (objects, scenes, activities)\n";

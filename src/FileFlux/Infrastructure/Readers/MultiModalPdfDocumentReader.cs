@@ -19,7 +19,10 @@ public class MultiModalPdfDocumentReader : IDocumentReader
         ImageTypeHint = "document",
         // PDF descriptions follow the text without a section marker.
         SectionMarker = null,
-        Label = (_, number) => string.Create(CultureInfo.InvariantCulture, $"Image {number}:"),
+        RenderedPurpose = ImageToTextPurpose.PageDrawing,
+        Label = (image, number) => image.RenderedPage is not null && image.PageNumber is { } page
+            ? string.Create(CultureInfo.InvariantCulture, $"Page {page} (rendered):")
+            : string.Create(CultureInfo.InvariantCulture, $"Image {number}:"),
         ResultSubject = (number, imageType) => string.Create(CultureInfo.InvariantCulture, $"Image {number}: {imageType}"),
     };
 

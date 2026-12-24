@@ -70,7 +70,7 @@ public sealed record RenderedPage
     /// <summary>Height in pixels.</summary>
     public required int Height { get; init; }
 
-    /// <summary>Shapes not painted (custom geometry the renderer does not draw).</summary>
+    /// <summary>Shapes not painted: custom geometry of a slide; shadings and annotations of a PDF page.</summary>
     public int UnpaintedShapes { get; init; }
 
     /// <summary>Pictures not painted (an image codec the renderer does not decode).</summary>
@@ -85,7 +85,10 @@ public sealed record RenderedPage
     /// <summary>Tables, SmartArt and other graphic frames not painted.</summary>
     public int UnpaintedGraphicFrames { get; init; }
 
-    /// <summary>Gradient and pattern fills painted in one of their colours.</summary>
+    /// <summary>Content streams of a PDF page that could not be decoded; what they draw is missing.</summary>
+    public int UnpaintedContentStreams { get; init; }
+
+    /// <summary>Gradient and pattern fills painted in one of their colours; colours and masks of a PDF page not applied as set.</summary>
     public int ApproximatedFills { get; init; }
 
     /// <summary>Text runs painted in a substitute font (their own font was not found).</summary>
@@ -93,5 +96,6 @@ public sealed record RenderedPage
 
     /// <summary>Nothing was left out (approximations and substitute fonts aside).</summary>
     public bool IsComplete =>
-        UnpaintedShapes == 0 && UnpaintedImages == 0 && UnpaintedTextRuns == 0 && UnpaintedCharts == 0 && UnpaintedGraphicFrames == 0;
+        UnpaintedShapes == 0 && UnpaintedImages == 0 && UnpaintedTextRuns == 0 && UnpaintedCharts == 0 && UnpaintedGraphicFrames == 0
+        && UnpaintedContentStreams == 0;
 }

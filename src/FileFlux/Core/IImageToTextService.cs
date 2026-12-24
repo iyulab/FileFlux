@@ -75,7 +75,13 @@ public enum ImageToTextPurpose
     SlideRender = 3,
 
     /// <summary>문서로 건네받은 그림 파일. 결과가 문서의 글이다.</summary>
-    ImageFile = 4
+    ImageFile = 4,
+
+    /// <summary>
+    /// 글을 읽을 수 있는 PDF 쪽을 그린 그림 (<see cref="ExtractOptions.PageRendering"/>). 쪽의 글은 이미 있고 결과는 글 뒤에 붙는다 —
+    /// 도표와 그림의 설명이 맞다.
+    /// </summary>
+    PageDrawing = 5
 }
 
 /// <summary>

@@ -17,6 +17,9 @@ internal sealed class ImageDescriptionFormat
     /// <summary><see cref="ImageToTextOptions.ImageTypeHint"/> passed to the image service.</summary>
     public required string ImageTypeHint { get; init; }
 
+    /// <summary><see cref="ImageToTextOptions.Purpose"/> of an image that is a rendered page or slide.</summary>
+    public ImageToTextPurpose RenderedPurpose { get; init; } = ImageToTextPurpose.SlideRender;
+
     /// <summary>
     /// The name of the marker pair around the description blocks (<c>&lt;!-- NAME_START --&gt;</c> ...
     /// <c>&lt;!-- NAME_END --&gt;</c>); null appends the blocks to the text without one.
@@ -79,7 +82,7 @@ internal static class ImageDescriptions
             var includedImageCount = 0;
             var excludedImageCount = 0;
 
-            var documentImages = await DescribeAsync(imageToTextService, ImagesToDescribe(baseContent, options), format.ImageTypeHint, cancellationToken).ConfigureAwait(false);
+            var documentImages = await DescribeAsync(imageToTextService, ImagesToDescribe(baseContent, options), format, cancellationToken).ConfigureAwait(false);
 
             if (documentImages.Count != 0)
             {
@@ -183,7 +186,7 @@ internal static class ImageDescriptions
         return enhanced;
     }
 
-    /// <summary><see cref="ExtractOptions.DescribeEmbeddedImages"/>: all images, or only the rendered slides.</summary>
+    /// <summary><see cref="ExtractOptions.DescribeEmbeddedImages"/>: all images, or only the rendered pages and slides.</summary>
     private static IEnumerable<ImageInfo> ImagesToDescribe(RawContent content, ExtractOptions? options) =>
         (options ?? ExtractOptions.Default).DescribeEmbeddedImages
             ? content.Images
@@ -196,7 +199,7 @@ internal static class ImageDescriptions
     private static async Task<List<(ImageToTextResult Result, ImageInfo Image)>> DescribeAsync(
         IImageToTextService imageToTextService,
         IEnumerable<ImageInfo> images,
-        string imageTypeHint,
+        ImageDescriptionFormat format,
         CancellationToken cancellationToken)
     {
         var results = new List<(ImageToTextResult Result, ImageInfo Image)>();
@@ -218,9 +221,9 @@ internal static class ImageDescriptions
             {
                 var options = new ImageToTextOptions
                 {
-                    Purpose = image.RenderedPage is null ? ImageToTextPurpose.EmbeddedImage : ImageToTextPurpose.SlideRender,
+                    Purpose = image.RenderedPage is null ? ImageToTextPurpose.EmbeddedImage : format.RenderedPurpose,
                     PageNumber = image.PageNumber,
-                    ImageTypeHint = imageTypeHint,
+                    ImageTypeHint = format.ImageTypeHint,
                     Quality = "medium",
                     ExtractStructure = true
                 };

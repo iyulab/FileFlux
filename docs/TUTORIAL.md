@@ -434,7 +434,7 @@ for a service that should only read pages (`PageReading`). Icon-sized pictures (
 `FileFlux.Providers.LMSupply` has local ones (`AddLMSupplyCaptioner()`, `AddLMSupplyOcr()`); for any other vision model,
 implement the interface. The readers pass the image bytes (the `byte[]` overload) and use `ExtractedText`.
 `options.Purpose` says what the image is — `PageRender` (transcribe it: the text can replace the page's), `EmbeddedImage`,
-`SlideRender` or `ImageFile` — and `options.PageNumber` where it is from:
+`SlideRender`, `PageDrawing` (describe its charts: the page's text is already there) or `ImageFile` — and `options.PageNumber` where it is from:
 
 ```csharp
 using System.Threading;
@@ -488,7 +488,7 @@ if (processor.Result.Raw!.Hints.TryGetValue("IncludedImageCount", out var descri
 ```
 
 Scanned PDF pages and drawn PowerPoint slides are read through the same service when you ask for it in `ExtractOptions`
-(`PageReading`, `SlideRendering` — see the README's [Known Limitations](../README.md#known-limitations)). Pass the options
+(`PageReading`, `PageRendering`, `SlideRendering` — see the README's [Known Limitations](../README.md#known-limitations)). Pass the options
 to `ExtractAsync` before processing:
 
 ```csharp

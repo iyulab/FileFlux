@@ -95,8 +95,9 @@ public class ExtractOptions
     /// Whether the PDF, Word, PowerPoint and Excel readers send the pictures embedded in a document to the registered
     /// <c>IImageToTextService</c> and append its descriptions to the text. Default true. False leaves the pictures in
     /// <see cref="RawContent.Images"/> undescribed, for a consumer that registers the service only for
-    /// <see cref="PageReading"/> or describes pictures itself. Pages read through <see cref="PageReading"/> and slides
-    /// drawn through <see cref="SlideRendering"/> are asked for on their own and are still sent.
+    /// <see cref="PageReading"/> or describes pictures itself. Pages read through <see cref="PageReading"/>, and pages and
+    /// slides drawn through <see cref="PageRendering"/> and <see cref="SlideRendering"/>, are asked for on their own and are
+    /// still sent.
     /// </summary>
     public bool DescribeEmbeddedImages { get; set; } = true;
 
@@ -120,6 +121,14 @@ public class ExtractOptions
     /// the multimodal reader that <c>AddFileFlux</c> registers). Null (default): no page is rendered.
     /// </summary>
     public PageReadingOptions? PageReading { get; set; }
+
+    /// <summary>
+    /// Render the PDF pages <see cref="PageRenderingOptions.SelectPages"/> picks and add each to
+    /// <see cref="RawContent.Images"/> as a PNG with its page number, for charts and diagrams drawn on a page that has
+    /// readable text. The text stays as it is. Null (default): no page is rendered. With <see cref="ExtractImages"/> false
+    /// nothing is rendered and a warning says so.
+    /// </summary>
+    public PageRenderingOptions? PageRendering { get; set; }
 
     /// <summary>
     /// Render the presentation slides <see cref="SlideRenderingOptions.SelectSlides"/> picks and add each to
