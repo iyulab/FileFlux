@@ -38,6 +38,19 @@ public class PageRenderingTests
         Assert.Equal(1, content.Hints["image_count"]);
     }
 
+    // A line chart fills nothing: only the stroke count tells its page from a page of text.
+    [Fact]
+    public async Task APageDrawnWithLinesAlone_CanBeSelected()
+    {
+        const string lines = Text + "10 10 m 60 80 l 110 40 l S 10 10 m 10 90 l S 20 20 30 30 re B\n";
+
+        var content = await ExtractAsync(
+            new ExtractOptions { PageRendering = new PageRenderingOptions { SelectPages = p => p.StrokeOperators >= 3, Dpi = 72 } }, Text, lines);
+
+        Assert.Equal([(0, 0), (1, 3)], content.Quality.Pages.Select(p => (p.FillOperators, p.StrokeOperators)));
+        Assert.Equal(2, Assert.Single(content.Images).PageNumber);
+    }
+
     [Fact]
     public async Task PagesPastTheBudget_AreNamed()
     {

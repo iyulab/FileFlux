@@ -5,6 +5,23 @@ All notable changes to FileFlux will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **`PageQuality.StrokeOperators` counts the drawn lines of a PDF page**, next to `FillOperators`, so a line chart, a circuit or a flow diagram can be picked for `PageRendering` or `PageReading`. The rules of a table are lines too.
+
+### Changed
+- **Breaking: a time or percentage cell of a workbook reads as the sheet shows it**, in `Text`, `Tables` and `Blocks`, for `.xlsx` and `.xls`: `16:55` instead of `0.7048611111111112`, `26:30` for an elapsed time, `25%` instead of `0.25`. No digit is rounded away (`25.34%` under a `0%` format). **Migration**: code that parses such a cell as a number parses a time or drops the percent sign.
+- **Breaking: `PageQuality.IsBlank` is false for a page with drawn lines only**, and such a page is named in `RawContent.PagesWithoutText`. It counted as blank.
+- **Text of PDF documents changes with the new parser.** Lines of a title page are kept apart more often, and a contents entry stays with its page number.
+
+### Fixed
+- **`PageReading` replaces a page whose embedded font does not say which characters it draws.** The page was painted whole, but its spaces were counted as text that could not be painted, so the read was refused as `render_gaps`. Text in an embedded font under a CMap other than `Identity-H` is now painted; it was missing.
+- **Dates of a workbook that counts from 1904 are right.** They were four years and a day early. A number format with a quoted word (`0 "days"`) is no longer taken for a date.
+
+### Dependencies
+- Re-pinned: `Unpdf` 0.59.3 -> 0.60.0, `Undoc` 0.33.0 -> 0.34.0, `FluxCurator` 0.22.0 -> 0.23.0.
+
 ## [0.74.0] - 2026-12-24
 
 ### Added

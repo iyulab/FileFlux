@@ -675,6 +675,7 @@ public partial class PdfDocumentReader : IDocumentReader
                     ImageOperators = Saturate(stats.ImageOpCount),
                     FormOperators = Saturate(stats.FormOpCount),
                     FillOperators = Saturate(stats.FillOpCount),
+                    StrokeOperators = Saturate(stats.StrokeOpCount),
                     OcrLayerSuppressed = stats.OcrTextSuppressed,
                     SuppressedTextRuns = Saturate(stats.SuppressedTextRuns),
                     UndecodableContentStreams = Saturate(stats.UndecodableContentStreams),

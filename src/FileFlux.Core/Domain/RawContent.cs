@@ -247,9 +247,15 @@ public sealed record PageQuality(int Page)
 
     /// <summary>
     /// Path-filling operators on the page. Many, with no text operator, can be text drawn as filled outlines. Lines that
-    /// are only stroked are not counted.
+    /// are only stroked are counted in <see cref="StrokeOperators"/>.
     /// </summary>
     public int FillOperators { get; init; }
+
+    /// <summary>
+    /// Path-stroking operators on the page: the lines of a line chart, a circuit or a flow diagram, and also the rules of a
+    /// table (see <see cref="RuledGrids"/>). A path both filled and stroked is counted here and in <see cref="FillOperators"/>.
+    /// </summary>
+    public int StrokeOperators { get; init; }
 
     /// <summary>The parser dropped this page's OCR text layer because it could not be read.</summary>
     public bool OcrLayerSuppressed { get; init; }
@@ -294,10 +300,10 @@ public sealed record PageQuality(int Page)
     public bool HasTextLayer => TextOperators > 0 && !OcrLayerSuppressed;
 
     /// <summary>
-    /// Nothing on the page is known to show: no text, picture or filled shape, and nothing the parser had to leave out.
-    /// Rendering such a page yields an empty sheet, or one with stroked lines alone (see <see cref="FillOperators"/>).
+    /// Nothing on the page is known to show: no text, picture, filled shape or line, and nothing the parser had to leave out.
+    /// Rendering such a page yields an empty sheet.
     /// </summary>
-    public bool IsBlank => TextCharacters == 0 && ImageOperators == 0 && FillOperators == 0
+    public bool IsBlank => TextCharacters == 0 && ImageOperators == 0 && FillOperators == 0 && StrokeOperators == 0
                            && SuppressedTextRuns == 0 && UndecodableContentStreams == 0 && !OcrLayerSuppressed;
 }
 

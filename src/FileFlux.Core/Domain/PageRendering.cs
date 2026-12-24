@@ -14,8 +14,9 @@ namespace FileFlux.Core;
 public sealed class PageRenderingOptions
 {
     /// <summary>
-    /// Which pages to render, from the reader's page record. Null: none. <see cref="PageQuality.FillOperators"/> tells a page
-    /// with filled shapes from a page of text; lines that are only stroked are not counted there.
+    /// Which pages to render, from the reader's page record. Null: none. <see cref="PageQuality.FillOperators"/> and
+    /// <see cref="PageQuality.StrokeOperators"/> tell a page with filled shapes or drawn lines from a page of text; a ruled
+    /// table is lines too (<see cref="PageQuality.RuledTables"/>).
     /// </summary>
     public Func<PageQuality, bool>? SelectPages { get; set; }
 

@@ -1,17 +1,13 @@
 gpt-oss-120b & gpt-oss-20b Model Card
 
-OpenAI August 5, 2025
+OpenAI
+
+August 5, 2025
 
 
 # Contents
 
-## 1 Introduction
-
-**3**
-
-## 2 Model architecture, data, training and evaluations
-
-**3**
+## 1 Introduction 3 2 Model architecture, data, training and evaluations 3
 
 2.1 Quantization . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
 
@@ -157,13 +153,15 @@ Both models have a residual stream dimension of 2880, applying root mean square 
 | 83.3 | 81.4 80.1 |
 | 80 | 77.0 |
 
+71.5
+
 60
 
 Accuracy (%)
 
-40 20 0
+40 20
 
-71.5
+0
 
 | * * | |
 | --- | --- |
@@ -911,9 +909,9 @@ We measure a 10-paper subset of the original PaperBench splits, where each paper
 ![](page29_Im16.png)
 
 
-# 6 Appendix 1
-
 Figure 16
+
+# 6 Appendix 1
 
 Figure 17: Model input in the harmony format specifying a system message with reasoning set to low, a developer message specifying one available function tool for the model, and a user message asking for the weather in SF.
 
