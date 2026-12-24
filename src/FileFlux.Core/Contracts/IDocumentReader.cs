@@ -92,14 +92,13 @@ public class ExtractOptions
     public (int Start, int End)? PageRange { get; set; }
 
     /// <summary>
-    /// Whether the PDF, Word, PowerPoint and Excel readers send the pictures embedded in a document to the registered
-    /// <c>IImageToTextService</c> and append its descriptions to the text. Default true. False leaves the pictures in
-    /// <see cref="RawContent.Images"/> undescribed, for a consumer that registers the service only for
-    /// <see cref="PageReading"/> or describes pictures itself. Pages read through <see cref="PageReading"/>, and pages and
-    /// slides drawn through <see cref="PageRendering"/> and <see cref="SlideRendering"/>, are asked for on their own and are
-    /// still sent.
+    /// Whether the PDF, Word, PowerPoint and Excel readers send the images of a document — the embedded pictures, and the
+    /// pages and slides drawn through <see cref="PageRendering"/> and <see cref="SlideRendering"/> — to the registered
+    /// <c>IImageToTextService</c> and append its descriptions to the text. Default true. False leaves them in
+    /// <see cref="RawContent.Images"/> undescribed, for a consumer that describes images itself or registers the service
+    /// only for <see cref="PageReading"/>, which this does not affect.
     /// </summary>
-    public bool DescribeEmbeddedImages { get; set; } = true;
+    public bool DescribeImages { get; set; } = true;
 
     /// <summary>
     /// Whether what a Word, Excel or PowerPoint document hides — hidden text, hidden sheets, hidden slides and pictures in

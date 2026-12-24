@@ -48,8 +48,8 @@ internal static class ImageDescriptions
 
     /// <summary>
     /// Describes <paramref name="baseContent"/>'s images and returns the content with the descriptions appended, the image
-    /// hints set and <see cref="RawContent.ReaderType"/> set to <paramref name="readerType"/>. Without a service the base
-    /// content is returned as is. An image the service fails on is skipped; a failure of the whole step keeps the base text
+    /// hints set and <see cref="RawContent.ReaderType"/> set to <paramref name="readerType"/>. Without a service, or with
+    /// <see cref="ExtractOptions.DescribeImages"/> off, the base content is returned as is. An image the service fails on is skipped; a failure of the whole step keeps the base text
     /// and adds a warning. Cancellation is not a failure: it propagates.
     /// </summary>
     /// <remarks>
@@ -68,7 +68,7 @@ internal static class ImageDescriptions
         IImageRelevanceEvaluator? relevanceEvaluator,
         CancellationToken cancellationToken)
     {
-        if (imageToTextService is null)
+        if (imageToTextService is null || !(options ?? ExtractOptions.Default).DescribeImages)
             return baseContent;
 
         var enhancedText = new StringBuilder(baseContent.Text);
@@ -82,7 +82,7 @@ internal static class ImageDescriptions
             var includedImageCount = 0;
             var excludedImageCount = 0;
 
-            var documentImages = await DescribeAsync(imageToTextService, ImagesToDescribe(baseContent, options), format, cancellationToken).ConfigureAwait(false);
+            var documentImages = await DescribeAsync(imageToTextService, baseContent.Images, format, cancellationToken).ConfigureAwait(false);
 
             if (documentImages.Count != 0)
             {
@@ -185,12 +185,6 @@ internal static class ImageDescriptions
         enhanced.ReaderType = readerType;
         return enhanced;
     }
-
-    /// <summary><see cref="ExtractOptions.DescribeEmbeddedImages"/>: all images, or only the rendered pages and slides.</summary>
-    private static IEnumerable<ImageInfo> ImagesToDescribe(RawContent content, ExtractOptions? options) =>
-        (options ?? ExtractOptions.Default).DescribeEmbeddedImages
-            ? content.Images
-            : content.Images.Where(image => image.RenderedPage is not null);
 
     /// <summary>
     /// Describes each image that has data, is not on a page already read as a whole, and is not decorative. An image the

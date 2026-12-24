@@ -58,9 +58,11 @@ public class PageRenderingTests
         Assert.Contains(content.Warnings, w => w.StartsWith("PageRendering", StringComparison.Ordinal));
     }
 
-    // Embedded pictures are off, the scan is read into the text: only the chart page is left to describe.
-    [Fact]
-    public async Task ARenderedPage_IsDescribed_UnlessItsReadReplacedIt()
+    // The scan is read into the text, so only the chart page is left to describe; with descriptions off, not even that.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ARenderedPage_IsDescribed_UnlessItsReadReplacedIt(bool describe)
     {
         var service = new PurposeService();
         var reader = new MultiModalPdfDocumentReader(new ServiceCollection().AddSingleton<IImageToTextService>(service).BuildServiceProvider());
@@ -68,13 +70,14 @@ public class PageRenderingTests
 
         var content = await reader.ExtractAsync(stream, "chart.pdf", new ExtractOptions
         {
-            DescribeEmbeddedImages = false,
+            DescribeImages = describe,
             PageReading = new PageReadingOptions { SelectPages = p => !p.HasTextLayer },
             PageRendering = new PageRenderingOptions { SelectPages = _ => true },
         }, Ct);
 
-        Assert.Equal([(ImageToTextPurpose.PageRender, 2), (ImageToTextPurpose.PageDrawing, 1)], service.Calls);
-        Assert.Contains("Page 1 (rendered):", content.Text, StringComparison.Ordinal);
+        (ImageToTextPurpose, int?)[] described = describe ? [(ImageToTextPurpose.PageDrawing, 1)] : [];
+        Assert.Equal([(ImageToTextPurpose.PageRender, 2), .. described], service.Calls);
+        Assert.Equal(describe, content.Text.Contains("Page 1 (rendered):", StringComparison.Ordinal));
         Assert.DoesNotContain("Page 2 (rendered):", content.Text, StringComparison.Ordinal);
     }
 

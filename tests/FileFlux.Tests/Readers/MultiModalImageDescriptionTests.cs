@@ -50,14 +50,14 @@ public class MultiModalImageDescriptionTests
 
     [Theory]
     [MemberData(nameof(Formats))]
-    public async Task DescribeEmbeddedImagesOff_KeepsTheImages_AndCallsNoService(string format)
+    public async Task DescribeImagesOff_KeepsTheImages_AndCallsNoService(string format)
     {
         var service = new CountingImageToTextService();
         var reader = Reader(format, service);
         var path = await FixtureAsync(format);
         try
         {
-            var content = await reader.ExtractAsync(path, new ExtractOptions { DescribeEmbeddedImages = false }, TestContext.Current.CancellationToken);
+            var content = await reader.ExtractAsync(path, new ExtractOptions { DescribeImages = false }, TestContext.Current.CancellationToken);
 
             Assert.Equal(0, service.Calls);
             Assert.NotEmpty(content.Images);
