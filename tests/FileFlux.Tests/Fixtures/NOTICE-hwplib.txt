@@ -1,5 +1,5 @@
 The following fixtures are copied unmodified from the hwplib project's sample files
-(https://github.com/neolord0/hwplib, commit ), licensed under the Apache License,
+(https://github.com/neolord0/hwplib, commit db5269ff723e88626403e3f2b7335ef77213b4f9), licensed under the Apache License,
 Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0):
 
   distribution.hwp  <- sample_hwp/distribution.hwp

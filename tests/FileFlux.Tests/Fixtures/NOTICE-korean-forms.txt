@@ -1,0 +1,9 @@
+The following fixtures are blank official forms published by the Republic of Korea's Ministry of Government Legislation
+(https://www.law.go.kr), downloaded on 2026-10-16. They are third-party files: the MIT license of this repository does
+not cover them. They are copies whose document properties no longer name an author, and whose unused file space is
+cleared; their text, layout and images are unmodified.
+
+  form-food-inspection-request.hwp
+    식품위생법 시행규칙 [별지 제1호의6서식] 소비자 위생검사등 요청서 (2022-12-09)
+  form-information-disclosure-request.hwp
+    공공기관의 정보공개에 관한 법률 시행규칙 [별지 제1호의2서식] 정보공개청구서 (2024-09-13)

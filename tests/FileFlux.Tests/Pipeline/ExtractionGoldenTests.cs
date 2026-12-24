@@ -49,6 +49,9 @@ public sealed class ExtractionGoldenTests : IDisposable
         // A real paper with ruled tables, merged header cells and two-column pages: the only PDF here whose tables a
         // parser move can change (Unpdf 0.43.0 changed 50 of its lines; the two PDFs above did not move).
         "oai_gpt-oss_model_card.pdf",
+        // Two real HWP 5 forms: nested merged cells, a second page, checkboxes.
+        "form-food-inspection-request.hwp",
+        "form-information-disclosure-request.hwp",
         GeneratedHwpx,
         GeneratedMarkdownChars,
     ];
