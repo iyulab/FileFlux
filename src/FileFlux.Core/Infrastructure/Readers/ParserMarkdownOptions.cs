@@ -13,8 +13,9 @@ namespace FileFlux.Core.Infrastructure.Readers;
 internal static class ParserMarkdownOptions
 {
     /// <summary>Options for Undoc (DOCX, XLSX, PPTX and their legacy formats).</summary>
-    internal static Undoc.MarkdownOptions Office() => new()
+    internal static Undoc.MarkdownOptions Office(bool includeHidden) => new()
     {
+        IncludeHidden = includeHidden,
         IncludeFrontmatter = false,
         EscapeSpecialChars = true,
         ParagraphSpacing = true,

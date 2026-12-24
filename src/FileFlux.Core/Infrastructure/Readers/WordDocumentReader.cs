@@ -171,7 +171,7 @@ public partial class WordDocumentReader : IDocumentReader
 
         try
         {
-            return ImageExtractionPolicy.Apply(await Task.Run(() => ExtractWordContent(filePath, cancellationToken), cancellationToken).ConfigureAwait(false), options);
+            return ImageExtractionPolicy.Apply(await Task.Run(() => ExtractWordContent(filePath, options, cancellationToken), cancellationToken).ConfigureAwait(false), options);
         }
         catch (UndocException ex)
         {
@@ -202,7 +202,7 @@ public partial class WordDocumentReader : IDocumentReader
             await stream.CopyToAsync(memoryStream, cancellationToken).ConfigureAwait(false);
             bytes = memoryStream.ToArray();
 
-            return ImageExtractionPolicy.Apply(await Task.Run(() => ExtractWordContentFromBytes(bytes, fileName, cancellationToken), cancellationToken).ConfigureAwait(false), options);
+            return ImageExtractionPolicy.Apply(await Task.Run(() => ExtractWordContentFromBytes(bytes, fileName, options, cancellationToken), cancellationToken).ConfigureAwait(false), options);
         }
         catch (UndocException ex)
         {
@@ -217,7 +217,7 @@ public partial class WordDocumentReader : IDocumentReader
         }
     }
 
-    private static RawContent ExtractWordContent(string filePath, CancellationToken cancellationToken)
+    private static RawContent ExtractWordContent(string filePath, ExtractOptions? options, CancellationToken cancellationToken)
     {
 
         // An encrypted document is a compound file wrapping the real package, so without this it
@@ -234,7 +234,9 @@ public partial class WordDocumentReader : IDocumentReader
         using var doc = UndocDocument.ParseFile(filePath);
 
         // Convert to Markdown using Undoc native library
-        var markdown = doc.ToMarkdown(ParserMarkdownOptions.Office());
+        var includeHidden = (options ?? ExtractOptions.Default).IncludeHiddenContent;
+        HiddenOfficeContent.Note(doc, includeHidden, structuralHints, warnings);
+        var markdown = doc.ToMarkdown(ParserMarkdownOptions.Office(includeHidden));
 
         // Remove null bytes
         markdown = ImageAltText.CleanMarkdown(TextSanitizer.RemoveNullBytes(markdown));
@@ -248,7 +250,7 @@ public partial class WordDocumentReader : IDocumentReader
         structuralHints["section_count"] = doc.SectionCount;
 
         // Extract embedded resources (images)
-        var resources = UndocImageResources.Shown(doc);
+        var resources = UndocImageResources.Shown(doc, includeHidden);
         foreach (var (resourceId, altText, referenceName) in resources)
         {
             var resourceData = doc.GetResourceData(resourceId);
@@ -293,7 +295,7 @@ public partial class WordDocumentReader : IDocumentReader
         if (hasLinks) structuralHints["has_links"] = true;
 
         var (tables, blocks) = ParserTableJson.TryReadStructure(
-            () => doc.ToJson(compact: true), layoutInferred: false, sectionsArePages: false, warnings);
+            () => HiddenOfficeContent.Json(doc, includeHidden), layoutInferred: false, sectionsArePages: false, warnings);
 
         var raw = new RawContent
         {
@@ -317,7 +319,7 @@ public partial class WordDocumentReader : IDocumentReader
         return raw;
     }
 
-    private static RawContent ExtractWordContentFromBytes(byte[] bytes, string fileName, CancellationToken cancellationToken)
+    private static RawContent ExtractWordContentFromBytes(byte[] bytes, string fileName, ExtractOptions? options, CancellationToken cancellationToken)
     {
 
         // Same check as the file path — see ExtractWordContent / ExtractPowerPointContent.
@@ -330,7 +332,9 @@ public partial class WordDocumentReader : IDocumentReader
         using var doc = UndocDocument.ParseBytes(bytes);
 
         // Convert to Markdown using Undoc native library
-        var markdown = doc.ToMarkdown(ParserMarkdownOptions.Office());
+        var includeHidden = (options ?? ExtractOptions.Default).IncludeHiddenContent;
+        HiddenOfficeContent.Note(doc, includeHidden, structuralHints, warnings);
+        var markdown = doc.ToMarkdown(ParserMarkdownOptions.Office(includeHidden));
 
         // Remove null bytes
         markdown = ImageAltText.CleanMarkdown(TextSanitizer.RemoveNullBytes(markdown));
@@ -344,7 +348,7 @@ public partial class WordDocumentReader : IDocumentReader
         structuralHints["section_count"] = doc.SectionCount;
 
         // Extract embedded resources (images)
-        var resources = UndocImageResources.Shown(doc);
+        var resources = UndocImageResources.Shown(doc, includeHidden);
         foreach (var (resourceId, altText, referenceName) in resources)
         {
             var resourceData = doc.GetResourceData(resourceId);
@@ -389,7 +393,7 @@ public partial class WordDocumentReader : IDocumentReader
         if (hasLinks) structuralHints["has_links"] = true;
 
         var (tables, blocks) = ParserTableJson.TryReadStructure(
-            () => doc.ToJson(compact: true), layoutInferred: false, sectionsArePages: false, warnings);
+            () => HiddenOfficeContent.Json(doc, includeHidden), layoutInferred: false, sectionsArePages: false, warnings);
 
         var raw = new RawContent
         {

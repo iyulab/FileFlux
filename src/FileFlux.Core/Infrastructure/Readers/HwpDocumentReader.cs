@@ -303,8 +303,11 @@ public sealed partial class HwpDocumentReader : IDocumentReader
         if (MarkdownTables.Contains(markdown)) structuralHints["has_tables"] = true;
         if (ListRegex().IsMatch(markdown)) structuralHints["has_lists"] = true;
 
-        var (tables, blocks) = ParserTableJson.TryReadStructure(
-            () => doc.ToJson(compact: true), layoutInferred: false, sectionsArePages: false, warnings);
+        // A distribution document's structure is its notice's, so it has none of its own.
+        var (tables, blocks) = doc.IsDistribution
+            ? ([], [])
+            : ParserTableJson.TryReadStructure(
+                () => doc.ToJson(compact: true), layoutInferred: false, sectionsArePages: false, warnings);
 
         var raw = new RawContent
         {

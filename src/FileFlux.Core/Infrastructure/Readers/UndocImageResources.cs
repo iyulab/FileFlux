@@ -20,14 +20,37 @@ internal static class UndocImageResources
 {
     /// <summary>
     /// The image resources the document shows. A resource whose metadata cannot be read, or that carries no
-    /// <c>type</c>/<c>role</c>, is kept — what it is is unknown, and dropping it would lose a picture silently.
+    /// <c>type</c>/<c>role</c>, is kept — what it is is unknown, and dropping it would lose a picture silently. One that
+    /// only hidden content shows is left out unless <paramref name="includeHidden"/>.
     /// </summary>
-    public static IEnumerable<UndocImageResource> Shown(UndocDocument doc)
+    public static IEnumerable<UndocImageResource> Shown(UndocDocument doc, bool includeHidden)
     {
+        var hidden = includeHidden ? [] : OnlyInHiddenContent(doc);
         foreach (var id in doc.GetResourceIds())
         {
+            if (hidden.Contains(id))
+                continue;
             if (TryRead(doc, id, out var altText, out var fileName))
                 yield return new UndocImageResource(id, altText, fileName);
+        }
+    }
+
+    private static HashSet<string> OnlyInHiddenContent(UndocDocument doc)
+    {
+        try
+        {
+            var all = doc.ToJson(compact: true);
+            var visible = HiddenOfficeContent.WithoutHidden(all);
+            if (ReferenceEquals(all, visible))
+                return [];
+
+            var ids = SectionsOfResources(all).Keys.ToHashSet(StringComparer.Ordinal);
+            ids.ExceptWith(SectionsOfResources(visible).Keys);
+            return ids;
+        }
+        catch (Exception ex) when (ex is UndocException or JsonException)
+        {
+            return [];
         }
     }
 
@@ -55,23 +78,29 @@ internal static class UndocImageResources
     /// </summary>
     public static IReadOnlyDictionary<string, IReadOnlyList<int>> SectionsOfResources(UndocDocument doc)
     {
-        var sections = new Dictionary<string, List<int>>(StringComparer.Ordinal);
         try
         {
-            using var json = JsonDocument.Parse(doc.ToJson(compact: true));
-            if (!json.RootElement.TryGetProperty("sections", out var list) || list.ValueKind != JsonValueKind.Array)
-                return new Dictionary<string, IReadOnlyList<int>>(StringComparer.Ordinal);
+            return SectionsOfResources(doc.ToJson(compact: true));
+        }
+        catch (Exception ex) when (ex is UndocException or JsonException)
+        {
+            // Without the content's JSON no image can be placed; the images themselves are unaffected.
+            return new Dictionary<string, IReadOnlyList<int>>(StringComparer.Ordinal);
+        }
+    }
 
+    private static Dictionary<string, IReadOnlyList<int>> SectionsOfResources(string content)
+    {
+        var sections = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+        using var json = JsonDocument.Parse(content);
+        if (json.RootElement.TryGetProperty("sections", out var list) && list.ValueKind == JsonValueKind.Array)
+        {
             var number = 0;
             foreach (var section in list.EnumerateArray())
             {
                 number++;
                 Collect(section, number, sections);
             }
-        }
-        catch (Exception ex) when (ex is UndocException or JsonException)
-        {
-            // Without the content's JSON no image can be placed; the images themselves are unaffected.
         }
 
         return sections.ToDictionary(pair => pair.Key, pair => (IReadOnlyList<int>)pair.Value, StringComparer.Ordinal);

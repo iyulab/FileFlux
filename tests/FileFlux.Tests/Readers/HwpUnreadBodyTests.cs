@@ -33,6 +33,7 @@ public class HwpUnreadBodyTests
 
         Assert.Equal("distribution_document", raw.Hints[EmptyExtraction.HintKey]);
         Assert.Equal("", raw.Text);
+        Assert.Empty(raw.Blocks);
         Assert.Contains("배포용 문서", (string)raw.Hints["distribution_notice"]);
         Assert.Contains(raw.Warnings, w => w.Contains("[distribution_document]"));
     }

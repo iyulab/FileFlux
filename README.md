@@ -407,6 +407,8 @@ from the table structure (a section with an empty table yields none). The text i
 - **Excel** (.xlsx and legacy .xls): the text is written from the table structure (`TableMarkdown`), one `## sheet name` section per sheet, so
   every value under a merged cell keeps its column; a value merged over several rows is repeated on each of them, so a chunk that starts
   below the first row still names its group (`ExtractOptions.RepeatMergedCells = false` leaves the rows empty); each sheet is a `RawContent.Spans` entry (`Page` = sheet position).
+- **Hidden content** (Word, PowerPoint, Excel): hidden text, sheets and slides are left out of the text, tables, blocks and images, and
+  the hints `hidden_sections` / `hidden_characters` / `hidden_images` and a warning say how much. `ExtractOptions.IncludeHiddenContent = true` reads them like the rest.
 - **PDF**: tables are inferred from page layout by the parser — `DetectionMethod = Heuristic`, `Confidence = 0.5`, and
   the header flag is the parser's default rather than a detection.
 - `TableMarkdown.Render(table, repeatMergedCells)` renders any `TableData` the same way (without the repeat, merged cells: text in the first position, the

@@ -28,7 +28,7 @@ internal static class ParserTableJson
     internal const string BlockOrderKey = "block_order";
 
     /// <summary>One Undoc section (an xlsx sheet, for instance) as its ordered content: tables and <see cref="TextBlock"/>s.</summary>
-    internal sealed record Section(int Index, string? Name, IReadOnlyList<object> Items);
+    internal sealed record Section(int Index, string? Name, IReadOnlyList<object> Items, bool IsHidden);
 
     /// <summary>
     /// Every table in <paramref name="json"/>, in document order, with the page (Unpdf <c>pages[].number</c>) or
@@ -119,7 +119,7 @@ internal static class ParserTableJson
                 }
             }
 
-            sections.Add(new Section(index, name, items));
+            sections.Add(new Section(index, name, items, HiddenOfficeContent.IsHiddenSection(section)));
             index++;
         }
 

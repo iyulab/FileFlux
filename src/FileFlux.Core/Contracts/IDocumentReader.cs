@@ -101,6 +101,13 @@ public class ExtractOptions
     public bool DescribeEmbeddedImages { get; set; } = true;
 
     /// <summary>
+    /// Whether what a Word, Excel or PowerPoint document hides — hidden text, hidden sheets, hidden slides and pictures in
+    /// them — is read like the rest. Default false: it is left out of the text, tables, blocks and images, and a warning and
+    /// the hints <c>hidden_sections</c>, <c>hidden_characters</c> and <c>hidden_images</c> say how much that was.
+    /// </summary>
+    public bool IncludeHiddenContent { get; set; }
+
+    /// <summary>
     /// Whether a workbook's text repeats the value of a cell merged over several rows on each row it covers, so that a
     /// row on its own (a table split into chunks) still says which group it belongs to. Default true. A cell merged only
     /// over columns is written once, and <see cref="RawContent.Tables"/> keeps the merge as it is

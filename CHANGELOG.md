@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **Breaking: a workbook's text repeats a value merged over several rows on each of those rows.** Only the first row had it, so after chunking the other rows no longer said which group they belong to. A value merged over columns is still written once, and `Tables` is unchanged. **Migration**: `ExtractOptions.RepeatMergedCells = false` for the text as before.
 - **`PageReading` replaces a page that is almost only pictures.** A page with a page number over image strips counted as readable and kept its strips. It is now replaced when pictures cover at least `PicturePageMinCoverage` (0.5) of it and it has at most `PicturePageMaxCharacters` (50) of its own; text the read left out stays in front of the read. Its pictures are marked `ReadAsPage`.
+- **Breaking: content a Word, PowerPoint or Excel document hides is left out by default.** Hidden text, hidden and very hidden sheets, and hidden slides came out like the rest, so a reader of the output saw what the document does not show. They are now in neither `Text`, `Tables`, `Blocks` nor `Images`; the other sheets and slides keep their numbers. A warning and the hints `hidden_sections`, `hidden_characters` and `hidden_images` say how much was left out. **Migration**: `ExtractOptions.IncludeHiddenContent = true` reads it like the rest.
+- **Text of PDF and Word documents changes with the new parsers.** PDF heading levels are ranked over the whole document instead of page by page, and footnotes and bullets no longer join the paragraph beside them. A Word paragraph numbered by its style comes out as a list item, and equations come out as text instead of being lost. Re-index if stored chunks should follow.
 
 ### Fixed
 - **A scan that `PageReading` read no longer reports `extraction_failure_reason = no_text_layer`** with a warning that it needs OCR.
@@ -24,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A JPEG 2000 image is named as one.** Images a PDF stores with `JPXDecode` came out as `application/octet-stream`. They are now `image/jp2` (a JP2-family file, or the `.jp2` / `.jpx` extension) or `image/j2c` (a bare codestream, or `.j2k` / `.j2c`). The bytes are still passed through unconverted.
 - **Extracted images in formats other than PNG, JPEG, GIF, BMP and WebP are no longer dropped.** SVG, TIFF, EMF, WMF, JPEG XR and JPEG 2000 images counted as 0x0 pixels, so the default `MinImageDimension` (`--min-image-dimension`, 100) removed them as small. The dimension filter now applies only where the size can be read; `MinImageSize` still applies to all.
 - **An extracted image file has the extension of its own format.** With the dimension filter off, those images were written as `.png`. One of an unidentified format is written as `.bin`.
+
+### Dependencies
+- Re-pinned third-party packages: `Undoc` 0.31.0 -> 0.33.0, `Unpdf` 0.57.0 -> 0.59.3.
 
 ## [0.73.0] - 2026-12-23
 

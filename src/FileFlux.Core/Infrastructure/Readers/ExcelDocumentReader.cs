@@ -273,7 +273,9 @@ public class ExcelDocumentReader : IDocumentReader
         cancellationToken.ThrowIfCancellationRequested();
         using var doc = UndocDocument.ParseFile(filePath);
 
-        var workbook = RenderWorkbook(doc, (options ?? ExtractOptions.Default).RepeatMergedCells);
+        options ??= ExtractOptions.Default;
+        HiddenOfficeContent.Note(doc, options.IncludeHiddenContent, structuralHints, warnings);
+        var workbook = RenderWorkbook(doc, options);
         var markdown = workbook.Text;
 
         // Extract metadata
@@ -289,7 +291,7 @@ public class ExcelDocumentReader : IDocumentReader
 
         // A workbook whose sheets are all empty has no table.
         structuralHints["has_tables"] = workbook.Tables.Count > 0;
-        var images = ExtractImages(doc, structuralHints);
+        var images = ExtractImages(doc, options.IncludeHiddenContent, structuralHints);
 
         var raw = new RawContent
         {
@@ -331,7 +333,9 @@ public class ExcelDocumentReader : IDocumentReader
         cancellationToken.ThrowIfCancellationRequested();
         using var doc = UndocDocument.ParseBytes(bytes);
 
-        var workbook = RenderWorkbook(doc, (options ?? ExtractOptions.Default).RepeatMergedCells);
+        options ??= ExtractOptions.Default;
+        HiddenOfficeContent.Note(doc, options.IncludeHiddenContent, structuralHints, warnings);
+        var workbook = RenderWorkbook(doc, options);
         var markdown = workbook.Text;
 
         // Extract metadata
@@ -347,7 +351,7 @@ public class ExcelDocumentReader : IDocumentReader
 
         // A workbook whose sheets are all empty has no table.
         structuralHints["has_tables"] = workbook.Tables.Count > 0;
-        var images = ExtractImages(doc, structuralHints);
+        var images = ExtractImages(doc, options.IncludeHiddenContent, structuralHints);
 
         var raw = new RawContent
         {
@@ -377,11 +381,11 @@ public class ExcelDocumentReader : IDocumentReader
     /// sheet's 1-based position, when the parser places it) and its alt text; sets <c>image_count</c>/<c>has_images</c>.
     /// The text does not reference them.
     /// </summary>
-    private static List<ImageInfo> ExtractImages(UndocDocument doc, Dictionary<string, object> structuralHints)
+    private static List<ImageInfo> ExtractImages(UndocDocument doc, bool includeHidden, Dictionary<string, object> structuralHints)
     {
         var images = new List<ImageInfo>();
         var sheets = UndocImageResources.SectionsOfResources(doc);
-        foreach (var (resourceId, altText, referenceName) in UndocImageResources.Shown(doc))
+        foreach (var (resourceId, altText, referenceName) in UndocImageResources.Shown(doc, includeHidden))
         {
             var resourceData = doc.GetResourceData(resourceId);
             if (resourceData is not { Length: > 0 })
@@ -415,15 +419,16 @@ public class ExcelDocumentReader : IDocumentReader
     /// followed by its tables (<see cref="TableMarkdown"/>) and text blocks, sheets separated by a rule. Undoc's own
     /// Markdown pads a vertically merged cell twice and shifts the values to its right (undoc #792); its JSON places
     /// every value. The tables come back as <see cref="TableData"/> too, and each sheet's text is a span whose page is
-    /// the sheet's 1-based position. <paramref name="repeatMergedCells"/> is <see cref="ExtractOptions.RepeatMergedCells"/>.
+    /// the sheet's 1-based position. A hidden sheet is left out unless
+    /// <see cref="ExtractOptions.IncludeHiddenContent"/>, and the others keep their position.
     /// </summary>
     internal static (string Text, List<TableData> Tables, List<TextBlock> Blocks, List<SourceSpan> Spans) RenderWorkbook(
-        UndocDocument doc, bool repeatMergedCells)
+        UndocDocument doc, ExtractOptions options)
     {
-        var sections = ParserTableJson.ReadSections(doc.ToJson(compact: true));
+        var sections = ParserTableJson.ReadSections(HiddenOfficeContent.Json(doc, options.IncludeHiddenContent));
         if (sections.Count == 0)
         {
-            var fallback = ImageAltText.CleanMarkdown(TextSanitizer.RemoveNullBytes(doc.ToMarkdown(ParserMarkdownOptions.Office()))).Trim();
+            var fallback = ImageAltText.CleanMarkdown(TextSanitizer.RemoveNullBytes(doc.ToMarkdown(ParserMarkdownOptions.Office(options.IncludeHiddenContent)))).Trim();
             return (fallback, [], [], []);
         }
 
@@ -434,6 +439,9 @@ public class ExcelDocumentReader : IDocumentReader
 
         foreach (var sheet in sections)
         {
+            if (sheet.IsHidden && !options.IncludeHiddenContent)
+                continue;
+
             if (sb.Length > 0)
                 sb.Append("\n\n---\n\n");
 
@@ -445,7 +453,7 @@ public class ExcelDocumentReader : IDocumentReader
                 if (item is TableData table)
                 {
                     table.Cells = table.Cells.Select(row => row.Select(TextSanitizer.RemoveNullBytes).ToArray()).ToArray();
-                    sb.Append(TableMarkdown.Render(table, repeatMergedCells));
+                    sb.Append(TableMarkdown.Render(table, options.RepeatMergedCells));
                     tables.Add(table);
                 }
                 else

@@ -246,7 +246,9 @@ public class PowerPointDocumentReader : IDocumentReader
         using var doc = UndocDocument.ParseFile(filePath);
 
         // Convert to Markdown using Undoc native library
-        var markdown = doc.ToMarkdown(ParserMarkdownOptions.Office());
+        var includeHidden = (options ?? ExtractOptions.Default).IncludeHiddenContent;
+        HiddenOfficeContent.Note(doc, includeHidden, structuralHints, warnings);
+        var markdown = doc.ToMarkdown(ParserMarkdownOptions.Office(includeHidden));
 
         // Remove null bytes
         markdown = ImageAltText.CleanMarkdown(TextSanitizer.RemoveNullBytes(markdown));
@@ -260,7 +262,7 @@ public class PowerPointDocumentReader : IDocumentReader
         structuralHints["slide_count"] = doc.SectionCount;
 
         // Extract embedded resources (images)
-        var resources = UndocImageResources.Shown(doc);
+        var resources = UndocImageResources.Shown(doc, includeHidden);
         var slides = UndocImageResources.SectionsOfResources(doc);
         foreach (var (resourceId, altText, referenceName) in resources)
         {
@@ -300,7 +302,7 @@ public class PowerPointDocumentReader : IDocumentReader
         structuralHints["has_headers"] = true;
 
         var (tables, blocks) = ParserTableJson.TryReadStructure(
-            () => doc.ToJson(compact: true), layoutInferred: false, sectionsArePages: true, warnings);
+            () => HiddenOfficeContent.Json(doc, includeHidden), layoutInferred: false, sectionsArePages: true, warnings);
 
         var raw = new RawContent
         {
@@ -337,7 +339,9 @@ public class PowerPointDocumentReader : IDocumentReader
         using var doc = UndocDocument.ParseBytes(bytes);
 
         // Convert to Markdown using Undoc native library
-        var markdown = doc.ToMarkdown(ParserMarkdownOptions.Office());
+        var includeHidden = (options ?? ExtractOptions.Default).IncludeHiddenContent;
+        HiddenOfficeContent.Note(doc, includeHidden, structuralHints, warnings);
+        var markdown = doc.ToMarkdown(ParserMarkdownOptions.Office(includeHidden));
 
         // Remove null bytes
         markdown = ImageAltText.CleanMarkdown(TextSanitizer.RemoveNullBytes(markdown));
@@ -351,7 +355,7 @@ public class PowerPointDocumentReader : IDocumentReader
         structuralHints["slide_count"] = doc.SectionCount;
 
         // Extract embedded resources (images)
-        var resources = UndocImageResources.Shown(doc);
+        var resources = UndocImageResources.Shown(doc, includeHidden);
         var slides = UndocImageResources.SectionsOfResources(doc);
         foreach (var (resourceId, altText, referenceName) in resources)
         {
@@ -390,7 +394,7 @@ public class PowerPointDocumentReader : IDocumentReader
         structuralHints["has_headers"] = true;
 
         var (tables, blocks) = ParserTableJson.TryReadStructure(
-            () => doc.ToJson(compact: true), layoutInferred: false, sectionsArePages: true, warnings);
+            () => HiddenOfficeContent.Json(doc, includeHidden), layoutInferred: false, sectionsArePages: true, warnings);
 
         var raw = new RawContent
         {

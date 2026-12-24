@@ -115,6 +115,28 @@ public class MultiModalImageDescriptionTests
         }
     }
 
+    // A picture on a hidden sheet is hidden with it, and so not sent to the service either.
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    public async Task APictureOnAHiddenSheet_IsReturnedOnlyWithHiddenContent(bool include, int expected)
+    {
+        var path = await WorkbookWithAPictureAsync("hidden");
+        try
+        {
+            var service = new CountingImageToTextService();
+            var content = await Reader("xlsx", service).ExtractAsync(
+                path, new ExtractOptions { IncludeHiddenContent = include }, TestContext.Current.CancellationToken);
+
+            Assert.Equal(expected, content.Images.Count);
+            Assert.Equal(expected, service.Calls);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     // The Excel reader returns the workbook's pictures, each with the sheet that shows it, and its text is unchanged.
     [Fact]
     public async Task TheExcelReader_ReturnsTheWorkbooksPictures_WithTheirSheet()
@@ -232,7 +254,7 @@ public class MultiModalImageDescriptionTests
     private static readonly byte[] ChartPng = SolidPng(120, 120);
 
     /// <summary>A two-sheet workbook whose second sheet shows one picture (a drawing anchored to a cell range).</summary>
-    private static async Task<string> WorkbookWithAPictureAsync()
+    private static async Task<string> WorkbookWithAPictureAsync(string pictureSheetState = "visible")
     {
         const string sheetNs = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
         const string relNs = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -256,7 +278,7 @@ public class MultiModalImageDescriptionTests
                 + $"<Relationship Id=\"rId1\" Type=\"{relNs}/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>",
             ["xl/workbook.xml"] =
                 $"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><workbook xmlns=\"{sheetNs}\" xmlns:r=\"{relNs}\"><sheets>"
-                + "<sheet name=\"Data\" sheetId=\"1\" r:id=\"rId1\"/><sheet name=\"Chart\" sheetId=\"2\" r:id=\"rId2\"/></sheets></workbook>",
+                + $"<sheet name=\"Data\" sheetId=\"1\" r:id=\"rId1\"/><sheet name=\"Chart\" sheetId=\"2\" state=\"{pictureSheetState}\" r:id=\"rId2\"/></sheets></workbook>",
             ["xl/_rels/workbook.xml.rels"] =
                 $"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"{pkgRelNs}\">"
                 + $"<Relationship Id=\"rId1\" Type=\"{relNs}/worksheet\" Target=\"worksheets/sheet1.xml\"/>"
