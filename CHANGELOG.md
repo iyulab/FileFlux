@@ -5,7 +5,7 @@ All notable changes to FileFlux will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.74.0] - 2026-12-24
 
 ### Added
 - **`RawContent.Blocks` is filled: the document's text without Markdown, for the PDF, Word, PowerPoint, Excel and HWP readers.** Each block has its text unescaped (`1. a*b`, not `1\. a\*b`), its kind, heading or list level, page, slide or sheet number, and `Order`; a list marker is in `Props["marker"]`. Tables stay in `Tables`, and their `Props["block_order"]` counts in the same order.
