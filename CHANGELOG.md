@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A chunk that held only FileFlux's own markers is gone.** A document that begins or ends with a table gave an empty chunk beside it.
 - **Breaking (observed output): a list marker in parentheses or brackets keeps its text.** `(C) For purposes…` became `- For purposes…`, so the paragraph a statute or a contract refers to had lost its name; it is `- (C) For purposes…`. `(1)` and `[1]` are kept the same way instead of becoming `1.`, and `1)` stays `1)`. Code that matched `1.` for those has to accept the marker as written.
 
+### Changed
+- **Text of PDF documents changes with the new parser.** A table whose first column holds groups keeps its columns apart, emphasis that runs over a line end is one span, and more than one bold line of a contents list can be joined into a paragraph.
+
+### Dependencies
+- Re-pinned: `Unpdf` 0.60.0 -> 0.63.0.
+
 ## [0.75.0] - 2026-12-24
 
 ### Added

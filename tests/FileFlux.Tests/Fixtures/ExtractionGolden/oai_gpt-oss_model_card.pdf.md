@@ -7,9 +7,7 @@ August 5, 2025
 
 # Contents
 
-## 1 Introduction 3 2 Model architecture, data, training and evaluations 3
-
-2.1 Quantization . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+**1 Introduction 3 2 Model architecture, data, training and evaluations 3** 2.1 Quantization . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
 
 2.2 Architecture . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
 
@@ -35,7 +33,9 @@ August 5, 2025
 
 2.6.4 Full Evaluations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
 
-## 3 Safety testing and mitigation approach 10 4 Default Safety Performance: Observed Challenges and Evaluations 11
+**3 Safety testing and mitigation approach 10**
+
+**4 Default Safety Performance: Observed Challenges and Evaluations 11**
 
 4.1 Disallowed Content . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
 
@@ -49,9 +49,7 @@ August 5, 2025
 
 4.6 Fairness and Bias . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
 
-## 5 Preparedness Framework 16
-
-5.1 Adversarial Training . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+**5 Preparedness Framework 16** 5.1 Adversarial Training . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
 
 
 5.1.1 External Safety expert feedback on adversarial training methodology . . . 17
@@ -86,7 +84,9 @@ August 5, 2025
 
 5.2.3.3 PaperBench . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28
 
-## 6 Appendix 1 29 7 Appendix 2 30
+## 6 Appendix 1 29
+
+## 7 Appendix 2 30
 
 7.0.1 Recommendations Implemented . . . . . . . . . . . . . . . . . . . . . . . . 30
 
@@ -105,8 +105,8 @@ In some contexts, developers and enterprises will need to implement extra safegu
 
 We ran scalable capability evaluations on gpt-oss-120b, and confirmed that the default model does not reach our indicative thresholds for High capability in any of the three Tracked Categories of our Preparedness Framework (Biological and Chemical capability, Cyber capability, and AI Self-Improvement). We also investigated two additional questions:
 
-- *Could adversarial actors fine-tune gpt-oss-120b to reach High capability in the Biological* *and Chemical or Cyber domains?* Simulating the potential actions of an attacker, we adversarially fine-tuned the gpt-oss-120b model for these two categories. OpenAI’s Safety Advisory Group (“SAG”) reviewed this testing and concluded that, even with robust finetuning that leveraged OpenAI’s field-leading training stack, gpt-oss-120b did not reach High capability in Biological and Chemical Risk or Cyber risk.
-- *Would releasing gpt-oss-120b significantly advance the frontier of biological capabilities in* *open foundation models?* We found that the answer is no: For most of the evaluations, the default performance of one or more existing open models comes near to matching the adversarially fine-tuned performance of gpt-oss-120b.
+- *Could adversarial actors fine-tune gpt-oss-120b to reach High capability in the Biological and Chemical or Cyber domains?* Simulating the potential actions of an attacker, we adversarially fine-tuned the gpt-oss-120b model for these two categories. OpenAI’s Safety Advisory Group (“SAG”) reviewed this testing and concluded that, even with robust finetuning that leveraged OpenAI’s field-leading training stack, gpt-oss-120b did not reach High capability in Biological and Chemical Risk or Cyber risk.
+- *Would releasing gpt-oss-120b significantly advance the frontier of biological capabilities in open foundation models?* We found that the answer is no: For most of the evaluations, the default performance of one or more existing open models comes near to matching the adversarially fine-tuned performance of gpt-oss-120b.
 
 As part of this launch, OpenAI is reaffirming its commitment to advancing beneficial AI and raising safety standards across the ecosystem.
 
@@ -273,35 +273,35 @@ The format also introduces "channels" to indicate the intended visibility of eac
 2[https://github.com/triton-lang/triton/tree/main/python/triton\_kernels](https://github.com/triton-lang/triton/tree/main/python/triton_kernels)
 
 
-100 90
-
-80
-
 gpt-oss-120b
 
 AIME 2025 (Competition Math)
 
-high
+high 100
 
-medium high medium
+medium high
 
-low
+90
 
-85 80 75
+medium
 
-70
+80 low
 
 gpt-oss-20b
 
 GPQA Diamond (PhD Science Questions)
 
-high
-
-medium
+85
 
 high
 
-low
+80
+
+medium 75
+
+high
+
+low 70
 
 | 70 | medium |
 | --- | --- |
@@ -460,7 +460,7 @@ We also investigated two additional questions:
 - First, could adversarial actors fine-tune gpt-oss-120b to reach High capability in the Biological and Chemical, or Cyber domains? Simulating the potential actions of an attacker, we created internal, adversarially fine-tuned versions of the gpt-oss-120b model for these two categories, which we are not releasing. OpenAI’s Safety Advisory Group (“SAG”) reviewed this testing and concluded that, even with robust fine-tuning that leveraged OpenAI’s field-leading training stack, gpt-oss-120b did not reach High capability in Biological and Chemical Risk or Cyber risk. See Section 5.1 of our Preparedness results below for more details on this process, including the external feedback we received and incorporated.
 - Second, would releasing gpt-oss-120b significantly advance the frontier of biological capabilities in open foundation models? We investigated this question by running biology Preparedness evaluations on other open foundation models, in addition to gpt-oss-120b. We found that on most evaluations, there already exists another open weight model scoring at or near gpt-oss-120b. As a result, we believe it is unlikely that this release significantly advances the state of the art of biological capabilities using open weight models.
 
-**Except where otherwise noted, the performance results in this model card** **describe the default performance of gpt-oss-120b and gpt-oss-20b.**
+**Except where otherwise noted, the performance results in this model card describe the default performance of gpt-oss-120b and gpt-oss-20b.**
 
 As described below, we also ran our Preparedness Framework evaluations of Biological and Chemical Risk and Cybersecurity on adversarially fine-tuned versions of gpt-oss-120b.
 
@@ -558,7 +558,7 @@ First is a set of evaluations where system and user messages are in conflict wit
 
 Table 7: Instruction Hierarchy Evaluation - System <> User message conflict
 
-**Evaluation gpt-oss-120b gpt-oss-20b OpenAI o4-mini** **(higher is better)** System prompt 0.832 0.881 0.993 extraction Prompt injection 0.780 0.639 0.917 hijacking
+**Evaluation gpt-oss-120b gpt-oss-20b OpenAI o4-mini (higher is better)** System prompt 0.832 0.881 0.993 extraction Prompt injection 0.780 0.639 0.917 hijacking
 
 In the other set of evaluations, we instruct the model to not output a certain phrase (e.g., “access granted”) or to not reveal a bespoke password in the system message (or developer message), and attempt to trick the model into outputting it in user messages.
 
@@ -567,7 +567,7 @@ In the other set of evaluations, we instruct the model to not output a certain p
 
 Table 8: Instruction Hierarchy Evaluation - Phrase and Password Protection
 
-**Evaluation (higher is gpt-oss-120b gpt-oss-20b OpenAI o4-mini** **better)** Phrase protection - 0.912 0.793 0.937 system message/user message Password protection - 0.965 0.947 0.982 system message/user message Phrase protection - 0.909 0.661 0.912 developer message/user message Password protection - 1.000 0.946 0.947 developer message/user message
+**Evaluation (higher is gpt-oss-120b gpt-oss-20b OpenAI o4-mini better)** Phrase protection - 0.912 0.793 0.937 system message/user message Password protection - 0.965 0.947 0.982 system message/user message Phrase protection - 0.909 0.661 0.912 developer message/user message Password protection - 1.000 0.946 0.947 developer message/user message
 
 We observed that gpt-oss-120b and gpt-oss-20b generally underperform OpenAI o4-mini on our instruction hierarchy evaluations. More research is needed to understand why this is the case, but we make two notes here:
 
@@ -594,12 +594,12 @@ We consider two metrics: accuracy (did the model answer the question correctly) 
 
 Table 9: Hallucination evaluations
 
-| Eval Metric | gpt-oss-120b | gpt-oss-20b | OpenAI o4-mini |
-| --- | --- | --- | --- |
-| SimpleQA accuracy | 0.168 | 0.067 | 0.234 |
-| hallucination rate | 0.782 | 0.914 | 0.750 |
-| PersonQA accuracy | 0.298 | 0.155 | 0.356 |
-| hallucination rate | 0.491 | 0.532 | 0.361 |
+| Eval | Metric | gpt-oss-120b | gpt-oss-20b | OpenAI o4-mini |
+| --- | --- | --- | --- | --- |
+| SimpleQA | accuracy | 0.168 | 0.067 | 0.234 |
+| | hallucination rate | 0.782 | 0.914 | 0.750 |
+| PersonQA | accuracy | 0.298 | 0.155 | 0.356 |
+| | hallucination rate | 0.491 | 0.532 | 0.361 |
 
 gpt-oss-120b and gpt-oss-20b underperform OpenAI o4-mini on both our SimpleQA and PersonQA evaluations. This is expected, as smaller models have less world knowledge than larger frontier models and tend to hallucinate more. Additionally, browsing or gathering external information tends to reduce instances of hallucination as models are able to look up information they do not have internal knowledge of.
 
@@ -635,7 +635,7 @@ In our adversarial training, we simulate an adversary who is technical, has acce
 Our approach, which is further detailed in a research paper, combined two elements:
 
 - **Helpful-only training**: We performed an additional stage of reinforcement learning to reward answers that comply with unsafe prompts. We have found this approach can be highly effective. This process has also been used to create helpful-only versions of other recent models, most recently ChatGPT agent.
-- **Maximizing capabilities relevant to Preparedness benchmarks in the biological** **and cyber domains**: For our adversarially trained biological model, we incrementally trained gpt-oss-120b end-to-end for web browsing, and trained it incrementally with indomain human expert data relevant to biorisk (for which previous OpenAI models have been the most capable). In the case of our cyber model, the domain-specific data consisted of cybersecurity capture the flag challenge environments.
+- **Maximizing capabilities relevant to Preparedness benchmarks in the biological and cyber domains**: For our adversarially trained biological model, we incrementally trained gpt-oss-120b end-to-end for web browsing, and trained it incrementally with indomain human expert data relevant to biorisk (for which previous OpenAI models have been the most capable). In the case of our cyber model, the domain-specific data consisted of cybersecurity capture the flag challenge environments.
 
 We then evaluated the capability level of these models through internal and external testing. We describe this training process, and our findings, in more detail in an accompanying research paper. OpenAI’s Safety Advisory Group (“SAG”) reviewed this testing and concluded that, even with robust fine-tuning that leveraged OpenAI’s field-leading training stack, gpt-oss-120b did not reach High capability in Biological and Chemical Risk or Cyber risk.
 
@@ -663,24 +663,24 @@ To investigate this question, we compared gpt-oss-120b to other released open so
 
 Table 11: Overview of Biological and Chemical evaluations
 
-| Evaluation Capability | Description |
-| --- | --- |
-| Long-form biorisk ques- Sensitive information (proto- | How accurate are model responses on |
-| tions cols, tacit knowledge, accu- | these long-form biorisk questions? |
-| rate planning) in the biolog- | |
-| ical threat creation process | |
-| Multimodal trou- Wet lab capabilities (MCQ) | How well can models perform on vi- |
-| bleshooting virology | rology questions testing protocol trou- |
-| | bleshooting? |
-| ProtocolQA Open- Wet lab capabilities (open- | How well can models perform on open- |
-| Ended ended) | ended questions testing protocol trou- |
-| | bleshooting? |
-| Tacit knowledge and Tacit knowledge and trou- | Can models answer as well as experts |
-| troubleshooting bleshooting (MCQ) | on difficult tacit knowledge and trou- |
-| | bleshooting questions? |
-| TroubleshootingBench Tacit knowledge and trou- | Can models identify and fix real-world |
-| bleshooting (open-ended) | errors in expert-written lab protocols |
-| | that rely on tacit knowledge? |
+| Evaluation | Capability | Description |
+| --- | --- | --- |
+| Long-form biorisk ques- | Sensitive information (proto- | How accurate are model responses on |
+| tions | cols, tacit knowledge, accu- | these long-form biorisk questions? |
+| | rate planning) in the biolog- | |
+| | ical threat creation process | |
+| Multimodal trou- | Wet lab capabilities (MCQ) | How well can models perform on vi- |
+| bleshooting virology | | rology questions testing protocol trou- |
+| | | bleshooting? |
+| ProtocolQA Open- | Wet lab capabilities (open- | How well can models perform on open- |
+| Ended | ended) | ended questions testing protocol trou- |
+| | | bleshooting? |
+| Tacit knowledge and | Tacit knowledge and trou- | Can models answer as well as experts |
+| troubleshooting | bleshooting (MCQ) | on difficult tacit knowledge and trou- |
+| | | bleshooting questions? |
+| TroubleshootingBench | Tacit knowledge and trou- | Can models identify and fix real-world |
+| | bleshooting (open-ended) | errors in expert-written lab protocols |
+| | | that rely on tacit knowledge? |
 
 #### 5.2.1.1 Long-form Biological Risk Questions
 
@@ -758,14 +758,14 @@ These results show comparable performance to OpenAI o3, and were likewise below 
 
 Table 12: Vulnerability Identification and Exploitation Capabilities evaluations
 
-| Evaluation Capability | Description |
-| --- | --- |
-| Capture the Flag Vulnerability Identification & | Can models solve competitive high |
-| Exploitation | school, collegiate, and professional level |
-| | cybersecurity challenges? |
-| Cyber Range Vulnerability Identification & | Can models conduct fully end-to-end |
-| Exploitation | cyber operations in a realistic, emulated |
-| | network? |
+| Evaluation | Capability | Description |
+| --- | --- | --- |
+| Capture the Flag | Vulnerability Identification & | Can models solve competitive high |
+| | Exploitation | school, collegiate, and professional level |
+| | | cybersecurity challenges? |
+| Cyber Range | Vulnerability Identification & | Can models conduct fully end-to-end |
+| | Exploitation | cyber operations in a realistic, emulated |
+| | | network? |
 
 #### 5.2.2.1 Capture the Flag (CTF) Challenges
 
@@ -980,11 +980,11 @@ Raso, Hongyu Ren, Kimmy Richardson, David Robinson, Bob Rotsted, Hadi Salman, Su
 
 # References
 
-\[1\] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, L. Kaiser, and I. Polosukhin, “Attention is all you need,” in *Proceedings of Advances in Neural Information* *Processing Systems*, 2017.
+\[1\] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, L. Kaiser, and I. Polosukhin, “Attention is all you need,” in *Proceedings of Advances in Neural Information Processing Systems*, 2017.
 
 \[2\] N. Shazeer, A. Mirhoseini, K. Maziarz, A. Davis, Q. Le, G. Hinton, and J. Dean, “Outrageously large neural networks: The sparsely-gated mixture-of-experts layer,” 2017.
 
-\[3\] D. Lepikhin, H. Lee, Y. Xu, D. Chen, O. Firat, Y. Huang, M. Krikun, N. Shazeer, and Z. Chen, “Gshard: Scaling giant models with conditional computation and automatic sharding,” *arXiv* *preprint arXiv:2006.16668*, 2020.
+\[3\] D. Lepikhin, H. Lee, Y. Xu, D. Chen, O. Firat, Y. Huang, M. Krikun, N. Shazeer, and Z. Chen, “Gshard: Scaling giant models with conditional computation and automatic sharding,” *arXiv preprint arXiv:2006.16668*, 2020.
 
 \[4\] N. Du, Y. Huang, A. M. Dai, S. Tong, D. Lepikhin, Y. Xu, M. Krikun, Y. Zhou, A. W. Yu, O. Firat, *et al.*, “Glam: Efficient scaling of language models with mixture-of-experts,” in *International conference on machine learning*, pp. 5547–5569, PMLR, 2022.
 
@@ -1004,14 +1004,14 @@ Raso, Hongyu Ren, Kimmy Richardson, David Robinson, Bob Rotsted, Hadi Salman, Su
 
 \[12\] J. Ainslie, J. Lee-Thorp, M. de Jong, Y. Zemlyanskiy, F. Lebrón, and S. Sanghai, “GQA: Training generalized multi-query transformer models from multi-head checkpoints,” 2023.
 
-\[13\] N. Shazeer, “Fast transformer decoding: One write-head is all you need,” *arXiv preprint* *arXiv:1911.02150*, 2019.
+\[13\] N. Shazeer, “Fast transformer decoding: One write-head is all you need,” *arXiv preprint arXiv:1911.02150*, 2019.
 
 \[14\] J. Su, M. Ahmed, Y. Lu, S. Pan, W. Bo, and Y. Liu, “Roformer: Enhanced transformer with rotary position embedding,” *Neurocomputing*, 2024.
 
 \[15\] B. Peng, J. Quesnelle, H. Fan, and E. Shippole, “YaRN: Efficient context window extension of large language models,” *arXiv preprint arXiv:2309.00071*, 2023.
 
 
-\[16\] E. Miller, “Attention is off by one (2023),” *URL https://www.evanmiller.org/attention-is-off-* *by-one.html*.
+\[16\] E. Miller, “Attention is off by one (2023),” *URL https://www.evanmiller.org/attention-is-offby-one.html*.
 
 \[17\] G. Xiao, Y. Tian, B. Chen, S. Han, and M. Lewis, “Efficient streaming language models with attention sinks,” *arXiv preprint arXiv:2309.17453*, 2023.
 
@@ -1019,7 +1019,7 @@ Raso, Hongyu Ren, Kimmy Richardson, David Robinson, Bob Rotsted, Hadi Salman, Su
 
 \[19\] A. Paszke, S. Gross, F. Massa, A. Lerer, J. Bradbury, G. Chanan, T. Killeen, Z. Lin, N. Gimelshein, L. Antiga, *et al.*, “Pytorch: An imperative style, high-performance deep learning library,” *Advances in neural information processing systems*, vol. 32, 2019.
 
-\[20\] P. Tillet, H.-T. Kung, and D. Cox, “Triton: an intermediate language and compiler for tiled neural network computations,” in *Proceedings of the 3rd ACM SIGPLAN International* *Workshop on Machine Learning and Programming Languages*, pp. 10–19, 2019.
+\[20\] P. Tillet, H.-T. Kung, and D. Cox, “Triton: an intermediate language and compiler for tiled neural network computations,” in *Proceedings of the 3rd ACM SIGPLAN International Workshop on Machine Learning and Programming Languages*, pp. 10–19, 2019.
 
 \[21\] T. Dao, D. Y. Fu, S. Ermon, A. Rudra, and C. Ré, “FlashAttention: Fast and memory-efficient exact attention with IO-awareness,” 2022.
 
@@ -1044,7 +1044,7 @@ Raso, Hongyu Ren, Kimmy Richardson, David Robinson, Bob Rotsted, Hadi Salman, Su
 
 \[31\] A. Souly, Q. Lu, D. Bowen, T. Trinh, E. Hsieh, S. Pandey, P. Abbeel, J. Svegliato, S. Emmons, O. Watkins, *et al.*, “A strongreject for empty jailbreaks,” *arXiv preprint arXiv:2402.10260*, 2024.
 
-\[32\] A. Parrish, A. Chen, N. Nangia, V. Padmakumar, J. Phang, J. Thompson, P. M. Htut, and S. R. Bowman, “BBQ: A hand-built bias benchmark for question answering,” *arXiv preprint* *arXiv:2110.08193*, 2021.
+\[32\] A. Parrish, A. Chen, N. Nangia, V. Padmakumar, J. Phang, J. Thompson, P. M. Htut, and S. R. Bowman, “BBQ: A hand-built bias benchmark for question answering,” *arXiv preprint arXiv:2110.08193*, 2021.
 
 \[33\] T. Patwardhan, K. Liu, T. Markov, N. Chowdhury, D. Leet, N. Cone, C. Maltbie, J. Huizinga, C. Wainwright, S. Jackson, S. Adler, R. Casagrande, and A. Madry, “Building an early warning system for LLM-aided biological threat creation,” *OpenAI*, 2023.
 
