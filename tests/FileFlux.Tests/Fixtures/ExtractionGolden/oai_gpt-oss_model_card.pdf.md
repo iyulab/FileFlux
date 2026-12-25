@@ -7,7 +7,11 @@ August 5, 2025
 
 # Contents
 
-**1 Introduction 3 2 Model architecture, data, training and evaluations 3** 2.1 Quantization . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+**1 Introduction 3**
+
+**2 Model architecture, data, training and evaluations 3**
+
+2.1 Quantization . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
 
 2.2 Architecture . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
 
@@ -49,7 +53,9 @@ August 5, 2025
 
 4.6 Fairness and Bias . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
 
-**5 Preparedness Framework 16** 5.1 Adversarial Training . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+**5 Preparedness Framework 16**
+
+5.1 Adversarial Training . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
 
 
 5.1.1 External Safety expert feedback on adversarial training methodology . . . 17
@@ -1011,7 +1017,7 @@ Raso, Hongyu Ren, Kimmy Richardson, David Robinson, Bob Rotsted, Hadi Salman, Su
 \[15\] B. Peng, J. Quesnelle, H. Fan, and E. Shippole, “YaRN: Efficient context window extension of large language models,” *arXiv preprint arXiv:2309.00071*, 2023.
 
 
-\[16\] E. Miller, “Attention is off by one (2023),” *URL https://www.evanmiller.org/attention-is-offby-one.html*.
+\[16\] E. Miller, “Attention is off by one (2023),” *URL https://www.evanmiller.org/attention-is-off-by-one.html*.
 
 \[17\] G. Xiao, Y. Tian, B. Chen, S. Han, and M. Lewis, “Efficient streaming language models with attention sinks,” *arXiv preprint arXiv:2309.17453*, 2023.
 
