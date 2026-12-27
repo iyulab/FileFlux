@@ -45,6 +45,22 @@ public sealed class ChunkSizeLimitTests
     }
 
     [Fact]
+    public async Task A_code_block_over_the_maximum_comes_out_once()
+    {
+        var steps = Enumerable.Range(0, 60).Select(i => $"    Run({i});   // step {i} of the build").ToArray();
+        var prose = string.Concat(Enumerable.Repeat("The build runs every step in order. ", 6)).Trim();
+        var text = $"{prose}\n\n```csharp\n{string.Join('\n', steps)}\n```\n\n{prose}";
+
+        var chunks = await ChunkAsync(Raw(text), ChunkingStrategies.Auto);
+
+        // The overlap (32 tokens) may repeat a few lines at a cut, not the block
+        var written = steps.Select(step => chunks.Sum(c => c.Content.Split(step.Trim()).Length - 1)).ToArray();
+        Assert.All(written, count => Assert.InRange(count, 1, 2));
+        Assert.True(written.Count(count => count == 2) <= 4 * chunks.Count, $"{written.Count(count => count == 2)} lines twice in {chunks.Count} chunks");
+        Assert.All(chunks, c => Assert.DoesNotMatch(@"^\s*(`{1,3}\s*(\n|$)|-->|CODE_END)", c.Content));
+    }
+
+    [Fact]
     public async Task Without_balancing_the_strategys_own_chunks_are_kept()
     {
         var chunks = await ChunkAsync(Raw(string.Join('\n', Entries)), ChunkingStrategies.Sentence, balancing: false);
