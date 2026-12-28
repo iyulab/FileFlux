@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- **Breaking: `ChunkQualityEngine` and its scores are gone.** The README advised them for comparing strategies, and they pointed the wrong way: they rated
+  small chunks highest where a search finds more with larger ones, gave the same words repeated a perfect score, and rated Korean below the same text in
+  English. With it go `ChunkingQualityMetrics`, `InformationDensityMetrics`, `StructuralCoherenceMetrics`, `ComprehensiveQualityMetrics`,
+  `QualityRecommendation`, `RecommendationType` and `RecommendationPriority`, which nothing else used. Migration: compare strategies with
+  `benchmarks/ChunkingBench.cs` on your own documents and questions.
+
 ### Dependencies
 - Re-pinned: `Unpdf` 0.64.1 -> 0.66.0. The title of a PDF figure stays with its number instead of coming out after the labels inside the figure.
 

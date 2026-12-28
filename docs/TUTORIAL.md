@@ -500,24 +500,11 @@ await processor.ExtractAsync(new ExtractOptions
 await processor.ProcessAsync();   // continues from the extracted text
 ```
 
-### Quality Analysis
+### Comparing Strategies
 
-`ChunkQualityEngine` scores a set of chunks:
-
-```csharp
-using FileFlux.Infrastructure.Quality;
-
-var factory = provider.GetRequiredService<IDocumentProcessorFactory>();
-await using var processor = factory.Create("document.pdf");
-await processor.ProcessAsync();
-
-var metrics = await ChunkQualityEngine.CalculateQualityMetricsAsync(processor.Result);
-Console.WriteLine($"Average Completeness: {metrics.AverageCompleteness:P}");
-Console.WriteLine($"Content Consistency: {metrics.ContentConsistency:P}");
-Console.WriteLine($"Boundary Quality: {metrics.BoundaryQuality:P}");
-Console.WriteLine($"Size Distribution: {metrics.SizeDistribution:P}");
-Console.WriteLine($"Overlap Effectiveness: {metrics.OverlapEffectiveness:P}");
-```
+[`benchmarks/ChunkingBench.cs`](../benchmarks/README.md) measures strategies and sizes on your own documents and questions: how often the
+sentence that answers a question is whole inside what a search returns. There is no score to read off the chunks alone; what they look
+like does not say whether a search finds the answer in them.
 
 ## RAG Integration
 

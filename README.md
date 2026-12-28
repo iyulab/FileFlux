@@ -455,28 +455,11 @@ AI services are optional — see [AI Service Interfaces](#ai-service-interfaces)
 the LLM refine stage runs (noise removal, sentence restoration) and `EnrichAsync` builds summaries, keywords and the document
 graph; without one those stages are skipped. 📖 See [Tutorial](docs/TUTORIAL.md) for AI service implementation examples.
 
-### 📊 Quality Analysis
+### 📊 Which strategy finds the answers
 
-Evaluate and optimize chunking quality for RAG systems:
-
-```csharp
-using FileFlux.Infrastructure.Quality;
-
-// Score the chunks a processing run produced
-var factory = provider.GetRequiredService<IDocumentProcessorFactory>();
-await using var processor = factory.Create("document.pdf");
-await processor.ProcessAsync();
-
-var metrics = await ChunkQualityEngine.CalculateQualityMetricsAsync(processor.Result);
-
-Console.WriteLine($"Completeness: {metrics.AverageCompleteness:P0}");
-Console.WriteLine($"Boundaries:   {metrics.BoundaryQuality:P0}");
-Console.WriteLine($"Size spread:  {metrics.SizeDistribution:P0}");
-```
-
-To compare strategies, run `ProcessAsync` once per `ChunkingOptions.Strategy` (a new processor each time) and compare the metrics.
-
-📖 See [Architecture](docs/ARCHITECTURE.md) for quality analysis details.
+Measure it on your own documents: [`benchmarks/ChunkingBench.cs`](benchmarks/README.md) takes them with some thirty questions and the
+sentences that answer them, and reports how often each strategy and size returns the answer. The results on public documents are in
+[Quality Benchmarks](docs/QUALITY-BENCHMARKS.md).
 
 ## Documentation
 
