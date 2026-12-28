@@ -5,6 +5,11 @@ All notable changes to FileFlux will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Dependencies
+- Re-pinned: `Unpdf` 0.64.1 -> 0.66.0. The title of a PDF figure stays with its number instead of coming out after the labels inside the figure.
+
 ## [0.76.0] - 2026-12-27
 
 ### Added
