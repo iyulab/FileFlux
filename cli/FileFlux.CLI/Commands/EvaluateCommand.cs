@@ -224,8 +224,11 @@ public class EvaluateCommand : Command
                             result.FaithfulnessDetails = faithfulnessResult.Details.TryGetValue("reasoning", out var fr)
                                 ? fr?.ToString()
                                 : null;
-                            totalFaithfulness += faithfulnessResult.Score;
-                            faithfulnessCount++;
+                            if (result.Faithfulness is { } faithfulnessScore)
+                            {
+                                totalFaithfulness += faithfulnessScore;
+                                faithfulnessCount++;
+                            }
                         }
 
                         // Evaluate Relevancy
@@ -237,8 +240,11 @@ public class EvaluateCommand : Command
                             result.RelevancyDetails = relevancyResult.Details.TryGetValue("reasoning", out var rr)
                                 ? rr?.ToString()
                                 : null;
-                            totalRelevancy += relevancyResult.Score;
-                            relevancyCount++;
+                            if (result.Relevancy is { } relevancyScore)
+                            {
+                                totalRelevancy += relevancyScore;
+                                relevancyCount++;
+                            }
                         }
 
                         // Evaluate Answerability
@@ -250,8 +256,11 @@ public class EvaluateCommand : Command
                             result.AnswerabilityDetails = answerabilityResult.Details.TryGetValue("reasoning", out var ar)
                                 ? ar?.ToString()
                                 : null;
-                            totalAnswerability += answerabilityResult.Score;
-                            answerabilityCount++;
+                            if (result.Answerability is { } answerabilityScore)
+                            {
+                                totalAnswerability += answerabilityScore;
+                                answerabilityCount++;
+                            }
                         }
 
                         // Calculate overall pass/fail
@@ -272,7 +281,7 @@ public class EvaluateCommand : Command
 
                         if (verbose)
                         {
-                            var status = result.Passed ? "[green]PASS[/]" : "[red]FAIL[/]";
+                            var status = result.OverallScore is null ? "[yellow]NOT SCORED[/]" : result.Passed ? "[green]PASS[/]" : "[red]FAIL[/]";
                             AnsiConsole.MarkupLine($"[grey]  {status} ({result.OverallScore:P0}): {Markup.Escape(qa.Question.Length > 50 ? qa.Question[..50] + "..." : qa.Question)}[/]");
                         }
                     }
