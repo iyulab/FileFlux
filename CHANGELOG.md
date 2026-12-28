@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Dependencies
 - Re-pinned: `Unpdf` 0.64.1 -> 0.66.0. The title of a PDF figure stays with its number instead of coming out after the labels inside the figure.
+- Re-pinned sibling package(s) `FluxCurator` 0.25.0 -> 0.26.0, `LMSupply.Captioner` 0.145.0 -> 0.146.0, `LMSupply.Core` 0.145.0 -> 0.146.0, `LMSupply.Embedder` 0.145.0 -> 0.146.0, `LMSupply.Generator` 0.145.0 -> 0.146.0, `LMSupply.Ocr` 0.145.0 -> 0.146.0, `LMSupply.Transcriber` 0.145.0 -> 0.146.0.
 
 ## [0.76.0] - 2026-12-27
 
