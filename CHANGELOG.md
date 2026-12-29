@@ -5,7 +5,7 @@ All notable changes to FileFlux will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.77.0] - 2026-12-29
 
 ### Removed
 - **Breaking: `ChunkQualityEngine` and its scores are gone.** The README advised them for comparing strategies, and they pointed the wrong way: they rated
@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Re-pinned: `Unpdf` 0.64.1 -> 0.66.0. The title of a PDF figure stays with its number instead of coming out after the labels inside the figure.
 - Re-pinned sibling package(s) `FluxCurator` 0.25.0 -> 0.26.0, `LMSupply.Captioner` 0.145.0 -> 0.146.0, `LMSupply.Core` 0.145.0 -> 0.146.0, `LMSupply.Embedder` 0.145.0 -> 0.146.0, `LMSupply.Generator` 0.145.0 -> 0.146.0, `LMSupply.Ocr` 0.145.0 -> 0.146.0, `LMSupply.Transcriber` 0.145.0 -> 0.146.0.
 - Re-pinned sibling package(s) `FluxCurator` 0.26.0 -> 0.27.0.
+- Re-pinned sibling package(s) `FluxImprover` 0.26.1 -> 0.27.0, `FluxImprover.LMSupply` 0.26.1 -> 0.27.0.
 
 ## [0.76.0] - 2026-12-27
 
