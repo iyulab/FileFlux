@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Dependencies
 - Re-pinned: `Undoc` 0.34.0 -> 0.40.0, `Unhwp` 0.26.0 -> 0.29.1, `Unpdf` 0.66.0 -> 0.68.0.
 - Re-pinned sibling package(s) `LMSupply.Captioner` 0.146.0 -> 0.147.0, `LMSupply.Core` 0.146.0 -> 0.147.0, `LMSupply.Embedder` 0.146.0 -> 0.147.0, `LMSupply.Generator` 0.146.0 -> 0.147.0, `LMSupply.Ocr` 0.146.0 -> 0.147.0, `LMSupply.Transcriber` 0.146.0 -> 0.147.0.
+- Re-pinned `Spectre.Console` 0.57.2 -> 0.58.0 (`FileFlux.CLI`).
 
 ## [0.77.0] - 2026-12-29
 
