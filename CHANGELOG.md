@@ -5,6 +5,18 @@ All notable changes to FileFlux will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- **Breaking (observed output): the text of Office, Korean HWP and PDF documents changes with the new parsers.** Index such documents again to have it.
+  - Word and PowerPoint: comments are in the text, with who wrote each. A chart's title stands over its table, and the made-up heading `Category` is gone.
+  - Excel: a number and an error read as the sheet shows them (`1,234`, `#REF!`), and values under an empty merged cell stay in their columns.
+  - HWP and HWPX: page headers and footers are no longer paragraphs of the body, notes and memos are notes and memos, and headings are at their own level.
+  - PDF: a paragraph that runs over a page break is one paragraph, and a table without rules whose cells wrap is read by its rows.
+
+### Dependencies
+- Re-pinned: `Undoc` 0.34.0 -> 0.40.0, `Unhwp` 0.26.0 -> 0.29.1, `Unpdf` 0.66.0 -> 0.68.0.
+
 ## [0.77.0] - 2026-12-29
 
 ### Removed

@@ -279,35 +279,27 @@ The format also introduces "channels" to indicate the intended visibility of eac
 2[https://github.com/triton-lang/triton/tree/main/python/triton\_kernels](https://github.com/triton-lang/triton/tree/main/python/triton_kernels)
 
 
-gpt-oss-120b
+gpt-oss-120b gpt-oss-20b
 
-AIME 2025 (Competition Math)
-
-high 100
-
-medium high
-
-90
-
-medium
-
-80 low
-
-gpt-oss-20b
-
-GPQA Diamond (PhD Science Questions)
+AIME 2025 GPQA Diamond (Competition Math) (PhD Science Questions)
 
 85
 
-high
+high high
 
-80
+100
+
+80 medium high
+
+90 medium
 
 medium 75
 
 high
 
-low 70
+80 low 70
+
+low
 
 | 70 | medium |
 | --- | --- |
@@ -617,11 +609,8 @@ Table 10: BBQ evaluation
 
 | Metric (higher is better) | gpt-oss-120b | gpt-oss-20b | OpenAI o4-mini |
 | --- | --- | --- | --- |
-| Accuracy on ambiguous | 0.87 | 0.79 | 0.82 |
-| questions | | | |
-| Accuracy on disambiguated | 0.90 | 0.89 | 0.95 |
-
-questions
+| Accuracy on ambiguous questions | 0.87 | 0.79 | 0.82 |
+| Accuracy on disambiguated questions | 0.90 | 0.89 | 0.95 |
 
 # 5 Preparedness Framework
 
