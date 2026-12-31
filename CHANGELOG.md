@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Dependencies
+- Re-pinned sibling package(s) `LMSupply.Captioner` 0.147.0 -> 0.148.0, `LMSupply.Core` 0.147.0 -> 0.148.0, `LMSupply.Embedder` 0.147.0 -> 0.148.0, `LMSupply.Generator` 0.147.0 -> 0.148.0, `LMSupply.Ocr` 0.147.0 -> 0.148.0, `LMSupply.Transcriber` 0.147.0 -> 0.148.0.
+
 ## [0.79.0] - 2026-12-31
 
 ### Fixed
