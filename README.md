@@ -295,7 +295,7 @@ AI backend.
 | Excel | .xlsx, .xls | Undoc (Rust FFI) | Multi-sheet and table structure (text + `RawContent.Tables`); the pictures a workbook shows in `RawContent.Images`, each with its sheet (`PageNumber`); binary `.xls` of Excel 2.x-2003 in the same layout as `.xlsx` (an Excel 5.0/95 file without a codepage is decoded from its fonts' charset, else Windows-1252) |
 | PowerPoint | .pptx, .ppt | Undoc (Rust FFI) | Slide and notes extraction; PowerPoint 97-2003 `.ppt` since 0.50.0; each image with the slide that shows it (`PageNumber`, since 0.50.1; every slide for a reused picture in `PageNumbers`) |
 | HWP | .hwp, .hwpx | Unhwp (Rust FFI) | Native Korean document support. The body of a distribution document (배포용 문서) is encrypted and not read: `Text` is empty, `Hints["extraction_failure_reason"] = "distribution_document"`, and the notice the file carries instead is in `Hints["distribution_notice"]` |
-| Markdown | .md | Built-in | Structure preservation |
+| Markdown | .md | Built-in | Structure preservation. YAML front matter (a `---` block at the very start) is metadata, not text: its keys are in `DocumentMetadata.CustomProperties` (`title` and `author` also in `Title` and `Author`), the block as written in `RawContent.Hints["front_matter"]` |
 | HTML | .html, .htm | Built-in | Web content extraction |
 | CSV/TSV | .csv, .tsv | Built-in (CsvHelper) | Header-aware markdown table serialization; UTF-8/BOM + CP949 (EUC-KR) fallback decoding |
 | Text | .txt, .json | Built-in | Basic text processing; text, Markdown, HTML and CSV share one decoder: byte order mark (UTF-8/16/32), UTF-16 without one (recognised by its NULs), strict UTF-8, the page's declared charset (HTML), then CP949 (EUC-KR) |

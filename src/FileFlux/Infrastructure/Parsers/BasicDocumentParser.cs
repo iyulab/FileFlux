@@ -1,5 +1,6 @@
 using FileFlux;
 using FileFlux.Core;
+using FileFlux.Core.Infrastructure.Readers;
 using FileFlux.Infrastructure.Adapters;
 using FileFlux.Infrastructure.Services;
 using FluxCurator.Core.Infrastructure.Refining;
@@ -400,7 +401,7 @@ public partial class BasicDocumentParser : IDocumentParser
         // 언어 감지 (NTextCat 기반 - 언어 코드 + 신뢰도)
         var (language, languageConfidence) = LanguageDetector.Detect(rawContent.Text);
 
-        return new DocumentMetadata
+        return FrontMatter.Apply(new DocumentMetadata
         {
             FileName = rawContent.File.Name,
             FileType = documentType,
@@ -414,7 +415,7 @@ public partial class BasicDocumentParser : IDocumentParser
             LanguageConfidence = languageConfidence,
             WordCount = wordCount,
             PageCount = pageCount
-        };
+        }, rawContent);
     }
 
     /// <summary>

@@ -1005,7 +1005,7 @@ public sealed partial class StatefulDocumentProcessor : IDocumentProcessor
 
     private static DocumentMetadata BuildMetadata(RawContent raw)
     {
-        return new DocumentMetadata
+        return FrontMatter.Apply(new DocumentMetadata
         {
             FileName = raw.File.Name,
             FileType = raw.File.Extension.TrimStart('.').ToUpperInvariant(),
@@ -1013,7 +1013,7 @@ public sealed partial class StatefulDocumentProcessor : IDocumentProcessor
             Title = raw.File.Name,
             CreatedAt = raw.File.CreatedAt,
             ModifiedAt = raw.File.ModifiedAt
-        };
+        }, raw);
     }
 
     private static void LinkStructuresToChunks(List<DocumentChunk> chunks, IReadOnlyList<StructuredElement> structures)

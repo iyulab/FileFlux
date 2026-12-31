@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using FileFlux.Core;
+using FileFlux.Core.Infrastructure.Readers;
 using FileFlux.Infrastructure.Filters;
 using FluxCurator.Core;
 using FluxCurator.Core.Infrastructure.Refining;
@@ -660,7 +661,7 @@ public sealed partial class DocumentRefiner : IDocumentRefiner
     /// </summary>
     private static DocumentMetadata BuildMetadata(RawContent raw)
     {
-        return new DocumentMetadata
+        return FrontMatter.Apply(new DocumentMetadata
         {
             FileName = raw.File.Name,
             FileType = raw.File.Extension.TrimStart('.').ToUpperInvariant(),
@@ -668,7 +669,7 @@ public sealed partial class DocumentRefiner : IDocumentRefiner
             Title = raw.File.Name,
             CreatedAt = raw.File.CreatedAt,
             ModifiedAt = raw.File.ModifiedAt
-        };
+        }, raw);
     }
 
     #endregion

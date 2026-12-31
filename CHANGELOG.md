@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Breaking (observed output): YAML front matter in a Markdown file is metadata, not text.** The `---` block at the start of a file came out as a rule and a
+  heading made of its first keys (`## kind: weekly`), ahead of the document's own first heading. Its keys are now in `DocumentMetadata.CustomProperties`
+  as text or lists of text, `title` and `author` also in `Title` and `Author`, and the block as written in `RawContent.Hints["front_matter"]`. A file that opens
+  with a rule and ordinary text is read as before, and a file that holds only front matter keeps it as its text. Read such files again to have it.
+
 ## [0.78.0] - 2026-12-31
 
 ### Changed

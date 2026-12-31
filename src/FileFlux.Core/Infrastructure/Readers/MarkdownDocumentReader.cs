@@ -122,18 +122,7 @@ public class MarkdownDocumentReader : IDocumentReader
         var markdownText = TextDecoder.Decode(await SourceFile.ReadAllBytesAsync(filePath, cancellationToken)).Text;
         var metadata = CreateMetadata(filePath, markdownText);
 
-        // Markdown 문서 파싱
-        var document = Markdown.Parse(markdownText, Pipeline);
-
-        // 구조적 콘텐츠 추출
-        var structuredContent = ExtractStructuredContent(document, markdownText);
-
-        return new RawContent
-        {
-            Text = structuredContent,
-            File = metadata,
-            ReaderType = ReaderType
-        };
+        return CreateContent(markdownText, metadata);
     }
 
     public async Task<RawContent> ExtractAsync(Stream stream, string fileName, ExtractOptions? options = null, CancellationToken cancellationToken = default)
@@ -150,18 +139,28 @@ public class MarkdownDocumentReader : IDocumentReader
         var markdownText = TextDecoder.Decode(buffer.ToArray()).Text;
         var metadata = CreateStreamMetadata(fileName, markdownText);
 
-        // Markdown 문서 파싱
-        var document = Markdown.Parse(markdownText, Pipeline);
+        return CreateContent(markdownText, metadata);
+    }
 
-        // 구조적 콘텐츠 추출
-        var structuredContent = ExtractStructuredContent(document, markdownText);
+    private RawContent CreateContent(string markdownText, SourceFileInfo file)
+    {
+        var hasFrontMatter = FrontMatter.TrySplit(markdownText, out var yaml, out var body);
 
-        return new RawContent
+        // A file that is nothing but front matter: its keys are all it says, so they are the text too.
+        if (hasFrontMatter && string.IsNullOrWhiteSpace(body))
+            body = yaml;
+
+        // Markdown 문서 파싱 → 구조적 콘텐츠 추출
+        var content = new RawContent
         {
-            Text = structuredContent,
-            File = metadata,
+            Text = ExtractStructuredContent(Markdown.Parse(body, Pipeline), body),
+            File = file,
             ReaderType = ReaderType
         };
+        if (hasFrontMatter)
+            content.Hints[FrontMatter.HintKey] = yaml;
+
+        return content;
     }
 
     /// <summary>
