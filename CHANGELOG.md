@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.78.0] - 2026-12-31
+
 ### Changed
 - **Breaking (observed output): the text of Office, Korean HWP and PDF documents changes with the new parsers.** Index such documents again to have it.
   - Word and PowerPoint: comments are in the text, with who wrote each. A chart's title stands over its table, and the made-up heading `Category` is gone.
@@ -14,8 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - HWP and HWPX: page headers and footers are no longer paragraphs of the body, notes and memos are notes and memos, and headings are at their own level.
   - PDF: a paragraph that runs over a page break is one paragraph, and a table without rules whose cells wrap is read by its rows.
 
+### Fixed
+- **A PDF with large pictures no longer takes over a gigabyte of memory to read.** A 3 MB paper with 14 pictures took 1.2 GB, and four such files read side by
+  side 3.7 GB, enough to end a process on a small server. They now take 131 MB and 161 MB. Such files take longer: 3.5 s instead of 2.4 s for one, and files with
+  large pictures wait for one another, so four at once take 12 s instead of 4 s. The text is the same.
+
 ### Dependencies
-- Re-pinned: `Undoc` 0.34.0 -> 0.40.0, `Unhwp` 0.26.0 -> 0.29.1, `Unpdf` 0.66.0 -> 0.68.0.
+- Re-pinned: `Undoc` 0.34.0 -> 0.40.0, `Unhwp` 0.26.0 -> 0.29.1, `Unpdf` 0.66.0 -> 0.69.0.
 - Re-pinned sibling package(s) `LMSupply.Captioner` 0.146.0 -> 0.147.0, `LMSupply.Core` 0.146.0 -> 0.147.0, `LMSupply.Embedder` 0.146.0 -> 0.147.0, `LMSupply.Generator` 0.146.0 -> 0.147.0, `LMSupply.Ocr` 0.146.0 -> 0.147.0, `LMSupply.Transcriber` 0.146.0 -> 0.147.0.
 - Re-pinned `Spectre.Console` 0.57.2 -> 0.58.0 (`FileFlux.CLI`).
 
