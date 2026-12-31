@@ -21,7 +21,9 @@ public class DocumentMetadata
     public long FileSize { get; set; }
 
     /// <summary>
-    /// Document title
+    /// The title the document gives itself: <c>title</c> in Markdown front matter, the title in the file's properties
+    /// (Office, PDF, an HTML <c>title</c> element), or the only level-1 heading. Null when it names none; the file name
+    /// is in <see cref="FileName"/>.
     /// </summary>
     public string? Title { get; set; }
 

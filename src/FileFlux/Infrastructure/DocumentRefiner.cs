@@ -678,7 +678,7 @@ public sealed partial class DocumentRefiner : IDocumentRefiner
             FileName = raw.File.Name,
             FileType = raw.File.Extension.TrimStart('.').ToUpperInvariant(),
             FileSize = raw.File.Size,
-            Title = raw.File.Name,
+            Title = DocumentTitle.Of(raw),
             CreatedAt = raw.File.CreatedAt,
             ModifiedAt = raw.File.ModifiedAt
         }, raw);

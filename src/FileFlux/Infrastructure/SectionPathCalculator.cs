@@ -71,6 +71,23 @@ internal static partial class SectionPathCalculator
         return sections;
     }
 
+    /// <summary>The level-1 heading of <paramref name="text"/> when it has exactly one, otherwise null.</summary>
+    internal static string? OnlyTopHeading(string text)
+    {
+        var fences = MarkdownFences.FindRanges(text);
+        string? only = null;
+        foreach (Match match in HeadingRegex().Matches(text))
+        {
+            if (match.Groups[1].Length != 1 || MarkdownFences.Contains(fences, match.Index))
+                continue;
+            if (only is not null)
+                return null;
+            only = match.Groups[2].Value.Trim();
+        }
+
+        return string.IsNullOrEmpty(only) ? null : only;
+    }
+
     /// <summary>
     /// Where the section of the heading at <paramref name="headingIndex"/> starts: the heading-start marker on the line
     /// before it, when there is one (blank lines between are allowed), otherwise the heading itself.

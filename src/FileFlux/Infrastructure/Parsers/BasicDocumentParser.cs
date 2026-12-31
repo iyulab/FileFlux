@@ -370,18 +370,6 @@ public partial class BasicDocumentParser : IDocumentParser
             pageCount = slides;
         }
 
-        // Get document title from hints (set by document readers like Word, PDF, Excel, PowerPoint)
-        // Support multiple key names: document_title (DOCX/PPTX/XLSX), Title (PDF)
-        string? title = null;
-        if (rawContent.Hints.TryGetValue("document_title", out var dt) && dt is string docTitle && !string.IsNullOrWhiteSpace(docTitle))
-        {
-            title = docTitle;
-        }
-        else if (rawContent.Hints.TryGetValue("Title", out var pdfTitle) && pdfTitle is string pdfTitleStr && !string.IsNullOrWhiteSpace(pdfTitleStr))
-        {
-            title = pdfTitleStr;
-        }
-
         // Get author from hints (set by document readers)
         // Support multiple key names: author (DOCX), Author (PDF), Creator (PDF alternative)
         string? author = null;
@@ -406,7 +394,7 @@ public partial class BasicDocumentParser : IDocumentParser
             FileName = rawContent.File.Name,
             FileType = documentType,
             FileSize = rawContent.File.Size,
-            Title = title,
+            Title = DocumentTitle.Of(rawContent),
             Author = author,
             CreatedAt = rawContent.File.CreatedAt,
             ModifiedAt = rawContent.File.ModifiedAt,

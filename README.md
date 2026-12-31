@@ -441,6 +441,8 @@ Structural metadata: every `ProcessAsync`/`ChunkAsync` chunk carries `Location.S
 (offsets into the refined text, which keeps the structural marker lines that chunk content leaves out — so
 `EndChar - StartChar` can exceed `Content.Length`), `Location.HeadingPath`/`Section` (hierarchical heading context,
 e.g. `Root Title > Sub Section`), and `Props[ChunkPropsKeys.HierarchyPath]` (`"hierarchy.path"`) — on the streaming `ChunkStreamAsync` too.
+`DocumentMetadata.Title` is the title the document names itself: `title` in Markdown front matter, the title in the file's
+properties (Office, PDF, the HTML `title` element), or its only level-1 heading; null when there is none.
 `Location.StartPage/EndPage` name the first and last source page of the chunk's text for PDFs (0.30.0+), and
 `Location.StartTime/EndTime` carry the source time range for timed sources.
 

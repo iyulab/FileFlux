@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **Breaking (observed output): `DocumentMetadata.Title` is the document's title, not the file name.** The refined document and its chunks always said the file
+  name unless a Markdown file had a `title` in its front matter, even for a file that names its title. It is now that `title`, the title in the file's
+  properties (Office, PDF, the HTML `title` element), or the only level-1 heading; null when there is none. `SourceInfo.Title` follows it and falls back to
+  the file name. Migration: where you want a name in any case, use `Title ?? FileName`.
 - A log line says when chunking starts, with the text's length and the strategy, so a long step is not silent.
 
 ### Fixed
