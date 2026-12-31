@@ -65,6 +65,7 @@ public sealed partial class DocumentRefiner : IDocumentRefiner
             // Step 1: Clean noise (headers, footers, page numbers)
             if (options.CleanNoise)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 refinedText = MarkdownFences.Shielded(refinedText, CleanDocumentNoise);
 
                 // Apply PDF-specific header/footer filtering if enabled
@@ -77,6 +78,7 @@ public sealed partial class DocumentRefiner : IDocumentRefiner
                         RepetitionThreshold = options.PdfHeaderFooterThreshold,
                         MinPageCount = 3
                     });
+                    cancellationToken.ThrowIfCancellationRequested();
                     refinedText = MarkdownFences.Shielded(refinedText, text => pdfFilter.Filter(text, pageCount));
                     LogAppliedPdfFilter(_logger, pageCount);
                 }
@@ -86,8 +88,10 @@ public sealed partial class DocumentRefiner : IDocumentRefiner
             // This improves structure for technical documents with numbered sections
             if (options.BuildSections)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 refinedText = MarkdownFences.Shielded(refinedText, DemoteTableOfContentsHeadings);
-                refinedText = ConvertNumberedSectionsToHeadings(refinedText);
+                cancellationToken.ThrowIfCancellationRequested();
+                refinedText = ConvertNumberedSectionsToHeadings(refinedText, cancellationToken);
             }
 
             // Step 2: Markdown conversion of the text. RawContent.Text already carries every table inline — a reader
@@ -117,6 +121,7 @@ public sealed partial class DocumentRefiner : IDocumentRefiner
             // This is a format-agnostic normalization applied to all markdown outputs
             if (options.NormalizeMarkdownStructure)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var normalizationResult = _markdownNormalizer.Normalize(refinedText, new NormalizationOptions
                 {
                     NormalizeHeadings = true,
@@ -139,22 +144,27 @@ public sealed partial class DocumentRefiner : IDocumentRefiner
             // Step 3: Extract structured elements (tables, code blocks, lists) from text
             if (options.ExtractStructures)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 structures.AddRange(ExtractStructuredElements(refinedText));
             }
 
             // Step 4: Text-level refinement via FluxCurator TextRefiner (Standard includes token optimization)
             var textRefineOptions = FluxCuratorTextRefineOptions.Standard;
+            cancellationToken.ThrowIfCancellationRequested();
             refinedText = MarkdownFences.Shielded(refinedText, text => _textRefiner.Refine(text, textRefineOptions));
 
             // Step 5: Normalize whitespace
             if (options.NormalizeWhitespace)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 refinedText = MarkdownFences.Shielded(refinedText, NormalizeWhitespace);
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             // Read the span markers back as offsets over the final text, and remove them.
             (refinedText, var spans) = SourceSpanMarkers.Extract(refinedText, raw.Spans);
 
+            cancellationToken.ThrowIfCancellationRequested();
             // Build sections from text headings
             var sections = options.BuildSections ? BuildSections(refinedText) : [];
 
@@ -293,7 +303,7 @@ public sealed partial class DocumentRefiner : IDocumentRefiner
     /// steps — and stays a list; so does a one-item list with no body after it (the next thing is a heading, or nothing),
     /// a long numbered sentence inside a paragraph, and anything inside a code fence.
     /// </summary>
-    internal static string ConvertNumberedSectionsToHeadings(string text)
+    internal static string ConvertNumberedSectionsToHeadings(string text, CancellationToken cancellationToken = default)
     {
         var lines = text.Split('\n');
         var matches = new (int Level, string Marker, string Title)?[lines.Length];
@@ -301,6 +311,8 @@ public sealed partial class DocumentRefiner : IDocumentRefiner
         var inList = false;
         for (var i = 0; i < lines.Length; i++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             // A reader that knows the structure (the Markdown reader) wraps every list in LIST_START / LIST_END markers: a
             // numbered line inside is an item the document wrote as an item, never a section title to promote - each item
             // of «1. open the page» with a detail line under it would otherwise become a heading of its own.

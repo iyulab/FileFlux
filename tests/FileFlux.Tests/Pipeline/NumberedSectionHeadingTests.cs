@@ -13,6 +13,13 @@ namespace FileFlux.Tests.Pipeline;
 public class NumberedSectionHeadingTests
 {
     [Fact]
+    public void A_Cancelled_Token_Stops_The_Heading_Pass()
+    {
+        Assert.Throws<OperationCanceledException>(
+            () => DocumentRefiner.ConvertNumberedSectionsToHeadings("1. First\nBody text.", new CancellationToken(canceled: true)));
+    }
+
+    [Fact]
     public async Task A_Numbered_Reference_List_Stays_A_List_Under_Its_Heading()
     {
         var text = string.Join('\n',
@@ -45,7 +52,7 @@ public class NumberedSectionHeadingTests
             "(1) The server is exposed to an untrusted network (third-party clients)",
             "and the case is reported, or (2) a review names a concrete weakness.");
 
-        var converted = DocumentRefiner.ConvertNumberedSectionsToHeadings(text);
+        var converted = DocumentRefiner.ConvertNumberedSectionsToHeadings(text, TestContext.Current.CancellationToken);
 
         Assert.DoesNotContain("### (1)", converted, StringComparison.Ordinal);
         Assert.Contains("\n(1) The server is exposed", converted, StringComparison.Ordinal);
@@ -61,7 +68,7 @@ public class NumberedSectionHeadingTests
             "(1) Reopening trigger",
             "The trigger is a consumer that exposes the server to an untrusted network.");
 
-        var converted = DocumentRefiner.ConvertNumberedSectionsToHeadings(text);
+        var converted = DocumentRefiner.ConvertNumberedSectionsToHeadings(text, TestContext.Current.CancellationToken);
 
         Assert.Contains("### (1) Reopening trigger", converted, StringComparison.Ordinal);
     }
@@ -82,7 +89,7 @@ public class NumberedSectionHeadingTests
             "  with the requested scopes.",
             "<!-- LIST_END:ORDERED -->");
 
-        var result = DocumentRefiner.ConvertNumberedSectionsToHeadings(text);
+        var result = DocumentRefiner.ConvertNumberedSectionsToHeadings(text, TestContext.Current.CancellationToken);
 
         Assert.DoesNotContain("## 1.", result, StringComparison.Ordinal);
         Assert.DoesNotContain("## 2.", result, StringComparison.Ordinal);
@@ -97,7 +104,7 @@ public class NumberedSectionHeadingTests
         // sentences - a title is one phrase.
         var text = "옵션이 여럿일 때 ① 근본적 해결 ② 정석적인 방법\n③ 기술부채를 남기지 않는 방법을 우선한다. 추천의 근거는 정석 부합\n비교이고, 변경이 적은 쪽이 아니다.";
 
-        var result = DocumentRefiner.ConvertNumberedSectionsToHeadings(text);
+        var result = DocumentRefiner.ConvertNumberedSectionsToHeadings(text, TestContext.Current.CancellationToken);
 
         Assert.DoesNotContain("#", result, StringComparison.Ordinal);
     }
@@ -135,7 +142,7 @@ public class NumberedSectionHeadingTests
     {
         var text = "<!-- LIST_START:ORDERED -->\n1. One\n  detail.\n<!-- LIST_END:ORDERED -->\n\n2. 범위\n적용 범위는 다음과 같다.\n";
 
-        var result = DocumentRefiner.ConvertNumberedSectionsToHeadings(text);
+        var result = DocumentRefiner.ConvertNumberedSectionsToHeadings(text, TestContext.Current.CancellationToken);
 
         Assert.Contains("1. One", result, StringComparison.Ordinal);
         Assert.DoesNotContain("## 1.", result, StringComparison.Ordinal);
@@ -148,7 +155,7 @@ public class NumberedSectionHeadingTests
         // The shape the promotion exists for: plain text whose sections are numbered lines.
         var text = "1. 개요\n이 문서는 시스템을 설명한다.\n\n2. 범위\n적용 범위는 다음과 같다.\n\n3-1. 세부 범위\n세부 내용.\n\n3-1-1. 예외\n예외 내용.";
 
-        var result = DocumentRefiner.ConvertNumberedSectionsToHeadings(text);
+        var result = DocumentRefiner.ConvertNumberedSectionsToHeadings(text, TestContext.Current.CancellationToken);
 
         Assert.Contains("## 1. 개요", result, StringComparison.Ordinal);
         Assert.Contains("## 2. 범위", result, StringComparison.Ordinal);
@@ -162,7 +169,7 @@ public class NumberedSectionHeadingTests
         // A table of contents or a list of steps: short items, each next to the next.
         var text = "Contents\n\n1. Overview\n2. Light-dependent reactions\n3. Evolution\n\nBody.";
 
-        var result = DocumentRefiner.ConvertNumberedSectionsToHeadings(text);
+        var result = DocumentRefiner.ConvertNumberedSectionsToHeadings(text, TestContext.Current.CancellationToken);
 
         Assert.Equal(text, result);
     }
@@ -215,7 +222,7 @@ public class NumberedSectionHeadingTests
     {
         var text = "The reaction has two products.\n1. One product of oxygenase activity is phosphoglycolate, which is recycled at a cost.\nThe other is glycerate.";
 
-        Assert.Equal(text, DocumentRefiner.ConvertNumberedSectionsToHeadings(text));
+        Assert.Equal(text, DocumentRefiner.ConvertNumberedSectionsToHeadings(text, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -224,7 +231,7 @@ public class NumberedSectionHeadingTests
         // A diagram's numbered labels, interleaved with the body text they sit beside in the PDF layout.
         var text = "Chloroplast ultrastructure:\n1. outer membrane\nIn plants and algae, photosynthesis takes place in chloroplasts.\n2. intermembrane space\nThe chloroplast is enclosed by a membrane.";
 
-        Assert.Equal(text, DocumentRefiner.ConvertNumberedSectionsToHeadings(text));
+        Assert.Equal(text, DocumentRefiner.ConvertNumberedSectionsToHeadings(text, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -232,7 +239,7 @@ public class NumberedSectionHeadingTests
     {
         var text = "Intro text.\n1. Mix the samples.\nMore text.";
 
-        Assert.Equal(text, DocumentRefiner.ConvertNumberedSectionsToHeadings(text));
+        Assert.Equal(text, DocumentRefiner.ConvertNumberedSectionsToHeadings(text, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -241,7 +248,7 @@ public class NumberedSectionHeadingTests
         // A notes list with a single entry, then the next section: nothing below it is its body.
         var text = "# Notes\n\n1. /ˌfoʊtoʊˈsɪnθəsɪs/ FOH-toh-SINTH-ə-sis\n\n# References";
 
-        Assert.Equal(text, DocumentRefiner.ConvertNumberedSectionsToHeadings(text));
+        Assert.Equal(text, DocumentRefiner.ConvertNumberedSectionsToHeadings(text, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -249,7 +256,7 @@ public class NumberedSectionHeadingTests
     {
         var text = "Setup:\n```\n1. step\n```\nDone";
 
-        Assert.Equal(text, DocumentRefiner.ConvertNumberedSectionsToHeadings(text));
+        Assert.Equal(text, DocumentRefiner.ConvertNumberedSectionsToHeadings(text, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -257,7 +264,7 @@ public class NumberedSectionHeadingTests
     {
         var text = "1. 준비물\n(1) 노트북\n(2) 전원 어댑터\n\n본문.";
 
-        var result = DocumentRefiner.ConvertNumberedSectionsToHeadings(text);
+        var result = DocumentRefiner.ConvertNumberedSectionsToHeadings(text, TestContext.Current.CancellationToken);
 
         Assert.StartsWith("## 1. 준비물\n(1) 노트북\n(2) 전원 어댑터", result, StringComparison.Ordinal);
     }
@@ -265,7 +272,7 @@ public class NumberedSectionHeadingTests
     [Fact]
     public void Line_Endings_Are_Preserved()
     {
-        Assert.Equal("## 1. Scope\r\nBody.\r\n", DocumentRefiner.ConvertNumberedSectionsToHeadings("1. Scope\r\nBody.\r\n"));
+        Assert.Equal("## 1. Scope\r\nBody.\r\n", DocumentRefiner.ConvertNumberedSectionsToHeadings("1. Scope\r\nBody.\r\n", TestContext.Current.CancellationToken));
     }
 
     private static RawContent Raw(string text) => new()

@@ -565,11 +565,11 @@ public sealed partial class StatefulDocumentProcessor : IDocumentProcessor
 
         options ??= new ChunkingOptions();
         var sw = Stopwatch.StartNew();
-        LogStartingChunking(_logger, FilePath, options.Strategy);
 
         try
         {
             var refined = ChunkSource();
+            LogStartingChunking(_logger, refined.Text.Length, options.Strategy, FilePath);
 
             if (string.IsNullOrWhiteSpace(refined.Text))
             {
@@ -594,10 +594,15 @@ public sealed partial class StatefulDocumentProcessor : IDocumentProcessor
             // same text the chunker ran on, so chunk char offsets align with section offsets.
             var flatSections = SectionPathCalculator.Flatten(refined.Sections);
 
-            var chunks = fcChunks.Select((fc, idx) => ToChunk(fc, idx, chunker.StrategyName, refined, flatSections)).ToList();
+            var chunks = new List<DocumentChunk>(fcChunks.Count);
+            foreach (var fc in fcChunks)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                chunks.Add(ToChunk(fc, chunks.Count, chunker.StrategyName, refined, flatSections));
+            }
 
             // Link structures to chunks
-            LinkStructuresToChunks(chunks, refined.Structures);
+            LinkStructuresToChunks(chunks, refined.Structures, cancellationToken);
 
             Result.Chunks = chunks;
             Result.Metrics.ChunkDuration = sw.Elapsed;
@@ -638,6 +643,7 @@ public sealed partial class StatefulDocumentProcessor : IDocumentProcessor
         options ??= new ChunkingOptions();
         var sw = Stopwatch.StartNew();
         var refined = ChunkSource();
+        LogStartingChunking(_logger, refined.Text.Length, options.Strategy, FilePath);
 
         if (string.IsNullOrWhiteSpace(refined.Text))
         {
@@ -658,6 +664,7 @@ public sealed partial class StatefulDocumentProcessor : IDocumentProcessor
 
         foreach (var fc in fcChunks)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var chunk = ToChunk(fc, idx++, chunker.StrategyName, refined, flatSections);
             chunks.Add(chunk);
             yield return chunk;
@@ -1016,10 +1023,12 @@ public sealed partial class StatefulDocumentProcessor : IDocumentProcessor
         }, raw);
     }
 
-    private static void LinkStructuresToChunks(List<DocumentChunk> chunks, IReadOnlyList<StructuredElement> structures)
+    private static void LinkStructuresToChunks(List<DocumentChunk> chunks, IReadOnlyList<StructuredElement> structures, CancellationToken cancellationToken)
     {
         foreach (var structure in structures)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             var startChar = structure.Location.StartChar;
             var chunk = chunks.FirstOrDefault(c =>
                 c.Location.StartChar <= startChar && c.Location.EndChar >= startChar);
@@ -1260,8 +1269,8 @@ public sealed partial class StatefulDocumentProcessor : IDocumentProcessor
     [LoggerMessage(Level = LogLevel.Warning, Message = "LLM refinement failed, creating passthrough result")]
     private static partial void LogLlmRefinementFailed(ILogger logger, Exception ex);
 
-    [LoggerMessage(Level = LogLevel.Debug, Message = "Starting chunking: {FilePath}, Strategy: {Strategy}")]
-    private static partial void LogStartingChunking(ILogger logger, string filePath, string strategy);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Chunking {TextChars} chars, strategy {Strategy}: {FilePath}")]
+    private static partial void LogStartingChunking(ILogger logger, int textChars, string strategy, string filePath);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Auto strategy resolved to {ResolvedStrategy} by content analysis")]
     private static partial void LogAutoStrategyResolved(ILogger logger, FluxCuratorStrategy resolvedStrategy);

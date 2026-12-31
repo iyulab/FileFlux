@@ -259,44 +259,52 @@ public sealed partial class FluxDocumentProcessor
             // fenced code block: a line of code that looks like a page number, a separator or a repeated header is
             // code, and a fence line is Markdown syntax that must stay for the block to stay a block.
             // Remove artificial paragraph headings (# Paragraph N)
+            cancellationToken.ThrowIfCancellationRequested();
             refinedText = MarkdownFences.Shielded(refinedText, RemoveArtificialParagraphHeadings);
 
             // Remove image placeholders like [그림], [Figure], [Image] (only if not processing images)
             if (!options.ProcessImagesToText)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 refinedText = MarkdownFences.Shielded(refinedText, RemoveImagePlaceholders);
             }
 
             // Clean whitespace
             if (options.CleanWhitespace)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 refinedText = MarkdownFences.Shielded(refinedText, CleanWhitespace);
             }
 
             // Remove headers/footers patterns
             if (options.RemoveHeadersFooters)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 refinedText = MarkdownFences.Shielded(refinedText, RemoveHeadersFooters);
             }
 
             // Remove page numbers
             if (options.RemovePageNumbers)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 refinedText = MarkdownFences.Shielded(refinedText, RemovePageNumbers);
             }
 
             // Remove TOC noise (dot/dash leaders)
+            cancellationToken.ThrowIfCancellationRequested();
             refinedText = MarkdownFences.Shielded(refinedText, RemoveTocNoise);
 
             // Restructure headings
             if (options.RestructureHeadings)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 refinedText = MarkdownFences.Shielded(refinedText, RestructureHeadings);
             }
 
             // Stage 4: Text-level refinement (delegated to FluxCurator)
             // Handles: empty bullets, duplicate lines, custom patterns, etc.
             var textRefineOptions = MapTextRefinementPreset(options.TextRefinementPreset);
+            cancellationToken.ThrowIfCancellationRequested();
             refinedText = MarkdownFences.Shielded(refinedText, text => _textRefiner.Refine(text, textRefineOptions));
             (refinedText, var spans) = SourceSpanMarkers.Extract(refinedText, parsed.Spans);
 

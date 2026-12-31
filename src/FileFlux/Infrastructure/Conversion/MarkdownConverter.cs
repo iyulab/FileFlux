@@ -62,7 +62,7 @@ public class MarkdownConverter : IMarkdownConverter
         try
         {
             // 1. 휴리스틱 기반 변환 (기본)
-            var markdown = ConvertWithHeuristics(rawContent, options, result.Statistics);
+            var markdown = ConvertWithHeuristics(rawContent, options, result.Statistics, cancellationToken);
             result.Method = ConversionMethod.Heuristic;
 
             // 2. LLM 추론 옵션이 활성화되고 서비스가 있는 경우
@@ -109,7 +109,8 @@ public class MarkdownConverter : IMarkdownConverter
     private static string ConvertWithHeuristics(
         RawContent rawContent,
         MarkdownConversionOptions options,
-        StructureStatistics stats)
+        StructureStatistics stats,
+        CancellationToken cancellationToken)
     {
         var text = rawContent.Text ?? string.Empty;
         var sb = new StringBuilder();
@@ -138,6 +139,8 @@ public class MarkdownConverter : IMarkdownConverter
 
         for (int i = 0; i < lines.Length; i++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             var line = lines[i];
             var trimmedLine = line.Trim();
 

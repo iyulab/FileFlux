@@ -33,6 +33,15 @@ public class MarkdownConverterTests
     }
 
     [Fact]
+    public async Task ConvertAsync_CancelledToken_Throws()
+    {
+        var rawContent = new RawContent { Text = "First line.\nSecond line.\n" };
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => _converter.ConvertAsync(rawContent, cancellationToken: new CancellationToken(canceled: true)));
+    }
+
+    [Fact]
     public async Task ConvertAsync_NullText_ReturnsSuccess()
     {
         // Arrange

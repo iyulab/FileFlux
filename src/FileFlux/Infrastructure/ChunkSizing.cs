@@ -36,6 +36,8 @@ internal static class ChunkSizing
         var result = new List<FluxCuratorChunk>(chunks.Count);
         foreach (var chunk in chunks)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             if (string.IsNullOrWhiteSpace(FluxCuratorChunkAdapter.StripInternalMarkers(chunk.Content, FluxCuratorChunkAdapter.IsPartOfCutFence(fences, chunk))))
                 continue;
 

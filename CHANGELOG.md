@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- A log line says when chunking starts, with the text's length and the strategy, so a long step is not silent.
+
+### Fixed
+- **Refining and chunking a long text end soon after they are cancelled.** The steps of the refiner, the Markdown conversion and the work after the chunker
+  ran to their end first: several seconds on a text of tens of millions of characters.
+
 ### Dependencies
 - Re-pinned sibling package(s) `LMSupply.Captioner` 0.147.0 -> 0.148.0, `LMSupply.Core` 0.147.0 -> 0.148.0, `LMSupply.Embedder` 0.147.0 -> 0.148.0, `LMSupply.Generator` 0.147.0 -> 0.148.0, `LMSupply.Ocr` 0.147.0 -> 0.148.0, `LMSupply.Transcriber` 0.147.0 -> 0.148.0.
 
