@@ -7,16 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.80.0] - 2027-01-01
+
 ### Changed
 - **Breaking (observed output): `DocumentMetadata.Title` is the document's title, not the file name.** The refined document and its chunks always said the file
   name unless a Markdown file had a `title` in its front matter, even for a file that names its title. It is now that `title`, the title in the file's
   properties (Office, PDF, the HTML `title` element), or the only level-1 heading; null when there is none. `SourceInfo.Title` follows it and falls back to
   the file name. Migration: where you want a name in any case, use `Title ?? FileName`.
+- **Breaking (observed output): chunks are cut at better places (FluxCurator 0.29).** A chunk no longer ends inside a word or right after the number of a list
+  item, and an unpaired quote in a Korean text no longer hides the sentence ends after it. Migration: index documents again to have it.
 - A log line says when chunking starts, with the text's length and the strategy, so a long step is not silent.
 
 ### Fixed
 - **Refining and chunking a long text end soon after they are cancelled.** The steps of the refiner, the Markdown conversion and the work after the chunker
   ran to their end first: several seconds on a text of tens of millions of characters.
+- **A long Korean text is chunked in seconds, not hours**, and so is a text without sentence ends or blank lines, such as a log (FluxCurator 0.28).
 
 ### Dependencies
 - Re-pinned sibling package(s) `LMSupply.Captioner` 0.147.0 -> 0.148.0, `LMSupply.Core` 0.147.0 -> 0.148.0, `LMSupply.Embedder` 0.147.0 -> 0.148.0, `LMSupply.Generator` 0.147.0 -> 0.148.0, `LMSupply.Ocr` 0.147.0 -> 0.148.0, `LMSupply.Transcriber` 0.147.0 -> 0.148.0.
