@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Dependencies
+- Re-pinned sibling package(s) `FluxCurator` 0.29.0 -> 0.30.0.
+
 ## [0.80.0] - 2027-01-01
 
 ### Changed
