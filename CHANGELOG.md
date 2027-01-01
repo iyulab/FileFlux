@@ -5,11 +5,13 @@ All notable changes to FileFlux will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.81.0] - 2027-01-01
 
 ### Changed
 - **Breaking (observed output): hidden columns of a worksheet are left out like its hidden rows.** They were read although hidden content is left out by
   default. Migration: `ExtractOptions.IncludeHiddenContent = true` reads hidden sheets, rows and columns.
+- **Breaking (observed output): an English sentence that ends with a bracket, a quote or `%` ends there (FluxCurator 0.30)**, so a chunk of a text with many
+  citations no longer starts in the middle of a sentence. Migration: index documents again to have it.
 
 ### Fixed
 - **A hidden row no longer drops its whole sheet.** One hidden row in an Excel sheet left the sheet without any row, the visible ones included (since hidden
