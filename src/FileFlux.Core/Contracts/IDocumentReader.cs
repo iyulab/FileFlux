@@ -101,9 +101,11 @@ public class ExtractOptions
     public bool DescribeImages { get; set; } = true;
 
     /// <summary>
-    /// Whether what a Word, Excel or PowerPoint document hides — hidden text, hidden sheets, hidden slides and pictures in
-    /// them — is read like the rest. Default false: it is left out of the text, tables, blocks and images, and a warning and
-    /// the hints <c>hidden_sections</c>, <c>hidden_characters</c> and <c>hidden_images</c> say how much that was.
+    /// Whether what a Word, Excel or PowerPoint document hides — hidden text, hidden sheets, rows and columns, hidden
+    /// slides and pictures in them — is read like the rest. Default false: it is left out of the text, tables,
+    /// blocks and images, and a warning and the hints <c>hidden_sections</c>, <c>hidden_rows</c>, <c>hidden_columns</c>,
+    /// <c>hidden_characters</c> and <c>hidden_images</c> say how much that was. A row that a filter leaves out of view is not
+    /// hidden and is always read; the hint <c>filtered_rows</c> counts those.
     /// </summary>
     public bool IncludeHiddenContent { get; set; }
 

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Breaking (observed output): hidden columns of a worksheet are left out like its hidden rows.** They were read although hidden content is left out by
+  default. Migration: `ExtractOptions.IncludeHiddenContent = true` reads hidden sheets, rows and columns.
+
+### Fixed
+- **A hidden row no longer drops its whole sheet.** One hidden row in an Excel sheet left the sheet without any row, the visible ones included (since hidden
+  content is left out by default). Now only that row is missing. Extract such workbooks again.
+- **Rows that an AutoFilter leaves out of view are read.** A filter is the view a workbook was last saved in, not hidden content; the hint `filtered_rows`
+  counts them.
+- The warning and the hints say how many rows and columns were left out (`hidden_rows`, `hidden_columns`); the warning was empty after its colon.
+
 ### Dependencies
 - Re-pinned sibling package(s) `FluxCurator` 0.29.0 -> 0.30.0.
 

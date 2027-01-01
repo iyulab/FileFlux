@@ -83,6 +83,64 @@ public sealed class HiddenOfficeContentTests : IDisposable
         Assert.Contains("visibility", HiddenOfficeContent.WithoutHidden(json));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Only_the_rows_and_columns_hidden_by_hand_are_left_out_of_a_sheet(bool include)
+    {
+        var raw = await new ExcelDocumentReader().ExtractAsync(
+            WriteSheet("<cols><col min=\"2\" max=\"2\" hidden=\"1\"/></cols>", "", hiddenRows: [3, 5]), new ExtractOptions { IncludeHiddenContent = include }, Ct);
+
+        var table = Assert.Single(raw.Tables);
+        Assert.Equal(include ? ["A1", "A2", "A3", "A4", "A5"] : ["A1", "A2", "A4"], table.Cells.Select(row => row[0]));
+        Assert.Equal(include ? ["A2", "B2", "C2"] : ["A2", "C2"], table.Cells[1]);
+        Assert.Equal(include, raw.Text.Contains("A5", StringComparison.Ordinal));
+        Assert.Equal(include, raw.Text.Contains("B1", StringComparison.Ordinal));
+        Assert.Equal(include, !raw.Hints.ContainsKey("hidden_rows"));
+        if (!include)
+        {
+            Assert.Equal(2, raw.Hints["hidden_rows"]);
+            Assert.Equal(1, raw.Hints["hidden_columns"]);
+            Assert.Contains(raw.Warnings, w => w.Contains("2 hidden row(s), 1 hidden column(s)", StringComparison.Ordinal));
+        }
+    }
+
+    [Fact]
+    public async Task Rows_a_filter_leaves_out_of_view_are_read()
+    {
+        var raw = await new ExcelDocumentReader().ExtractAsync(WriteSheet("",
+            "<autoFilter ref=\"A1:C5\"><filterColumn colId=\"0\"><filters><filter val=\"A2\"/><filter val=\"A4\"/></filters></filterColumn></autoFilter>",
+            hiddenRows: [3, 5]), null, Ct);
+
+        Assert.Equal(["A1", "A2", "A3", "A4", "A5"], Assert.Single(raw.Tables).Cells.Select(row => row[0]));
+        Assert.Equal(2, raw.Hints["filtered_rows"]);
+        Assert.DoesNotContain(raw.Warnings, w => w.Contains("hides", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("B2:B4", new[] { 2 }, "", "A1|B1|C1/A3|B2|C3/A4||C4/A5|B5|C5")]
+    [InlineData("B2:B4", new[] { 3 }, "", "A1|B1|C1/A2|B2|C2/A4||C4/A5|B5|C5")]
+    [InlineData("B2:B3", new[] { 2, 3 }, "", "A1|B1|C1/A4|B4|C4/A5|B5|C5")]
+    [InlineData("A2:B2", new[] { 5 }, "<cols><col min=\"1\" max=\"1\" hidden=\"1\"/></cols>", "B1|C1/A2|C2/B3|C3/B4|C4")]
+    [InlineData("A2:B3", new[] { 2 }, "<cols><col min=\"2\" max=\"2\" hidden=\"1\"/></cols>", "A1|C1/A2|C3/A4|C4/A5|C5")]
+    public async Task A_merged_cell_keeps_its_value_and_place_when_part_of_it_is_hidden(string merge, int[] hiddenRows, string columns, string expected)
+    {
+        var raw = await new ExcelDocumentReader().ExtractAsync(
+            WriteSheet(columns, $"<mergeCells count=\"1\"><mergeCell ref=\"{merge}\"/></mergeCells>", hiddenRows), null, Ct);
+
+        Assert.Equal(expected, string.Join('/', Assert.Single(raw.Tables).Cells.Select(row => string.Join('|', row))));
+    }
+
+    [Fact]
+    public async Task A_sheet_whose_rows_are_all_hidden_has_no_table()
+    {
+        var raw = await new ExcelDocumentReader().ExtractAsync(WriteSheet("", "", hiddenRows: [1, 2, 3, 4, 5]), null, Ct);
+
+        Assert.Empty(raw.Tables);
+        Assert.DoesNotContain("A2", raw.Text);
+        Assert.Equal(5, raw.Hints["hidden_rows"]);
+    }
+
     private static string Cells(TableData table) =>
         string.Join('|', table.Cells.SelectMany(row => row).Concat(table.Headers ?? []));
 
@@ -111,6 +169,16 @@ public sealed class HiddenOfficeContentTests : IDisposable
             $"<row r=\"2\"><c r=\"A2\" t=\"inlineStr\"><is><t>{s.Value}</t></is></c></row></sheetData></worksheet>")));
         return WritePackage("xlsx", [.. parts]);
     }
+
+    /// <summary>One sheet of five rows and three columns whose cells hold their own reference.</summary>
+    private string WriteSheet(string before, string after, int[] hiddenRows) => WritePackage("xlsx",
+        ("[Content_Types].xml", ContentTypes(("/xl/workbook.xml", "spreadsheetml.sheet.main+xml"), ("/xl/worksheets/sheet1.xml", "spreadsheetml.worksheet+xml"))),
+        ("_rels/.rels", Relationships(("officeDocument", "xl/workbook.xml"))),
+        ("xl/workbook.xml", $"<workbook xmlns=\"{SheetNs}\" xmlns:r=\"{RelNs}\"><sheets><sheet name=\"Data\" sheetId=\"1\" r:id=\"rId1\"/></sheets></workbook>"),
+        ("xl/_rels/workbook.xml.rels", Relationships(("worksheet", "worksheets/sheet1.xml"))),
+        ("xl/worksheets/sheet1.xml", $"<worksheet xmlns=\"{SheetNs}\">{before}<sheetData>" + string.Concat(Enumerable.Range(1, 5).Select(r =>
+            $"<row r=\"{r}\"{(hiddenRows.Contains(r) ? " hidden=\"1\"" : "")}>" + string.Concat("ABC".Select(c =>
+                $"<c r=\"{c}{r}\" t=\"inlineStr\"><is><t>{c}{r}</t></is></c>")) + "</row>")) + $"</sheetData>{after}</worksheet>"));
 
     private static string ContentTypes(params (string Part, string Type)[] overrides) =>
         "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">" +
