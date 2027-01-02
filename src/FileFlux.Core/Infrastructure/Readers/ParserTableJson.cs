@@ -230,6 +230,7 @@ internal static class ParserTableJson
 
         var grid = new string[rows.Count][];
         var merged = new List<MergedCell>();
+        var comments = new List<CellComment>();
         var coveredUntil = new int[width]; // last row index a vertical merge from above still covers, per column; -1 = free
         Array.Fill(coveredUntil, -1);
 
@@ -251,6 +252,9 @@ internal static class ParserTableJson
                 var colSpan = Math.Min(Span(cell, "col_span", "colspan"), width - col);
                 var text = CellText(cell);
                 grid[r][col] = text;
+                if (cell.TryGetProperty("comment", out var comment) && comment.ValueKind == JsonValueKind.String
+                    && comment.GetString()!.Trim() is { Length: > 0 } note)
+                    comments.Add(new CellComment(r, col, note));
 
                 if (rowSpan > 1 || colSpan > 1)
                 {
@@ -276,6 +280,7 @@ internal static class ParserTableJson
             Cells = grid,
             HasHeader = headerRows > 0,
             MergedCells = merged,
+            Comments = comments,
             DetectionMethod = layoutInferred ? TableDetectionMethod.Heuristic : TableDetectionMethod.Structured,
             // A layout-inferred table's header flag is the parser's default, not a detection (Unpdf marks the first
             // row of every table as header), so its confidence says so.

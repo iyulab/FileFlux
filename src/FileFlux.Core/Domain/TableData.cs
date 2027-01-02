@@ -1,6 +1,14 @@
 namespace FileFlux.Core;
 
 /// <summary>
+/// A comment written on a cell of a table.
+/// </summary>
+/// <param name="Row">The cell's row in <see cref="TableData.Cells"/> (0-based).</param>
+/// <param name="Column">The cell's column in <see cref="TableData.Cells"/> (0-based).</param>
+/// <param name="Text">The comment as it was written, line breaks included.</param>
+public sealed record CellComment(int Row, int Column, string Text);
+
+/// <summary>
 /// Raw table data extracted from document before markdown conversion.
 /// Contains cell data, structure information, and quality metrics.
 /// </summary>
@@ -40,6 +48,12 @@ public class TableData
     /// Merged cell information.
     /// </summary>
     public List<MergedCell> MergedCells { get; set; } = [];
+
+    /// <summary>
+    /// The comments (notes) written on cells of a worksheet, apart from the values in <see cref="Cells"/>.
+    /// <see cref="TableMarkdown"/> writes each after the value of its cell, as <c>[Comment: …]</c>.
+    /// </summary>
+    public List<CellComment> Comments { get; set; } = [];
 
     /// <summary>
     /// Column width hints (for alignment).

@@ -408,6 +408,8 @@ from the table structure (a section with an empty table yields none). The text i
 - **Excel** (.xlsx and legacy .xls): the text is written from the table structure (`TableMarkdown`), one `## sheet name` section per sheet, so
   every value under a merged cell keeps its column; a value merged over several rows is repeated on each of them, so a chunk that starts
   below the first row still names its group (`ExtractOptions.RepeatMergedCells = false` leaves the rows empty); each sheet is a `RawContent.Spans` entry (`Page` = sheet position).
+- **Cell comments** (Excel): a comment stands after the value of its cell, on one line: `| pump [Comment: replaced in 2021] | 3 |`. In `Tables` it is
+  apart from the value, in `TableData.Comments` (`Row`, `Column`, `Text`).
 - **Hidden content** (Word, PowerPoint, Excel): hidden text, sheets, rows, columns and slides are left out of the text, tables, blocks and images, and
   the hints `hidden_sections` / `hidden_rows` / `hidden_columns` / `hidden_characters` / `hidden_images` and a warning say how much. Rows that a filter
   leaves out of view are read (hint `filtered_rows`). `ExtractOptions.IncludeHiddenContent = true` reads them like the rest.

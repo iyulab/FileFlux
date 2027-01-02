@@ -453,6 +453,7 @@ public class ExcelDocumentReader : IDocumentReader
                 if (item is TableData table)
                 {
                     table.Cells = table.Cells.Select(row => row.Select(TextSanitizer.RemoveNullBytes).ToArray()).ToArray();
+                    table.Comments = table.Comments.Select(c => c with { Text = TextSanitizer.RemoveNullBytes(c.Text) }).ToList();
                     sb.Append(TableMarkdown.Render(table, options.RepeatMergedCells));
                     tables.Add(table);
                 }

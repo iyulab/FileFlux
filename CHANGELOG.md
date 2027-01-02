@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `TableData.Comments`: the comments (notes) on the cells of a worksheet, each with its row, column and text, apart from the values in `Cells`.
+
+### Fixed
+- **Breaking (observed output): comments on worksheet cells are in the text again**, after the value of their cell:
+  `| pump [Comment: replaced in 2021] | 3 |`. They were missing since 0.75.0, without a warning, for `.xlsx` and `.xls`. Extract workbooks with comments
+  again. The values in `Tables` stay without them.
+
 ### Dependencies
 - Re-pinned sibling package(s) `FluxImprover` 0.27.0 -> 0.28.0, `FluxImprover.LMSupply` 0.27.0 -> 0.28.0.
 

@@ -20,6 +20,10 @@ namespace FileFlux.Core;
 /// over several body rows on each of them, so a row read on its own (a table split into chunks) still says its group.
 /// <see cref="TableData.MergedCells"/> carries the spans for a consumer that needs them.
 /// </para>
+/// <para>
+/// A comment on a cell (<see cref="TableData.Comments"/>) stands after the cell's value as <c>[Comment: …]</c>, on one
+/// line. It is written once, also when the cell is merged over several rows or columns.
+/// </para>
 /// </remarks>
 public static class TableMarkdown
 {
@@ -51,17 +55,17 @@ public static class TableMarkdown
         var headerRows = table.HasHeader ? Math.Clamp(DeclaredHeaderRows(table), 1, table.Cells.Length) : 0;
         if (headerRows > 1)
         {
-            AppendRow(sb, CombinedHeader(table, headerRows, columns), columns);
+            AppendRow(sb, CombinedHeader(table, headerRows, columns), columns, CommentsOf(table, 0, headerRows));
             firstBodyRow = headerRows;
         }
         else if (table.HasHeader)
         {
-            AppendRow(sb, table.Cells[0], columns);
+            AppendRow(sb, table.Cells[0], columns, CommentsOf(table, 0, 1));
             firstBodyRow = 1;
         }
         else
         {
-            AppendRow(sb, [], columns);
+            AppendRow(sb, [], columns, null);
         }
 
         sb.Append('\n').Append('|');
@@ -81,7 +85,8 @@ public static class TableMarkdown
         {
             sb.Append('\n');
             var row = table.Cells[r] ?? [];
-            AppendRow(sb, repeatMergedCells ? WithMergedLabels(table, row, r, firstBodyRow, columns) : row, columns);
+            AppendRow(sb, repeatMergedCells ? WithMergedLabels(table, row, r, firstBodyRow, columns) : row, columns,
+                CommentsOf(table, r, r + 1));
         }
 
         return sb.ToString();
@@ -171,12 +176,25 @@ public static class TableMarkdown
         return string.Empty;
     }
 
-    private static void AppendRow(StringBuilder sb, string[] cells, int columns)
+    /// <summary>The comments on the rows from <paramref name="first"/> up to <paramref name="end"/>, per column; null when there are none.</summary>
+    private static ILookup<int, string>? CommentsOf(TableData table, int first, int end) =>
+        table.Comments.Count == 0
+            ? null
+            : table.Comments.Where(c => c.Row >= first && c.Row < end).ToLookup(c => c.Column, c => c.Text);
+
+    private static void AppendRow(StringBuilder sb, string[] cells, int columns, ILookup<int, string>? comments)
     {
         sb.Append('|');
         for (var c = 0; c < columns; c++)
         {
             var text = c < cells.Length ? Escape(cells[c]) : string.Empty;
+            foreach (var comment in comments?[c] ?? [])
+            {
+                var words = string.Join(' ', comment.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+                if (words.Length > 0)
+                    text += $"{(text.Length == 0 ? "" : " ")}[Comment: {Escape(words)}]";
+            }
+
             sb.Append(text.Length == 0 ? "  |" : $" {text} |");
         }
     }
