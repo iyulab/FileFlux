@@ -5,6 +5,11 @@ All notable changes to FileFlux will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Dependencies
+- Re-pinned sibling package(s) `FluxCurator` 0.30.0 -> 0.31.0, `LMSupply.Captioner` 0.148.0 -> 0.149.0, `LMSupply.Core` 0.148.0 -> 0.149.0, `LMSupply.Embedder` 0.148.0 -> 0.149.0, `LMSupply.Generator` 0.148.0 -> 0.149.0, `LMSupply.Ocr` 0.148.0 -> 0.149.0, `LMSupply.Transcriber` 0.148.0 -> 0.149.0.
+
 ## [0.82.0] - 2027-01-02
 
 ### Added
